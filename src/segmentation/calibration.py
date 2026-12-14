@@ -1,6 +1,13 @@
+import json
+import math
+import os
+from dataclasses import dataclass
+
 import numpy as np
 
+from src.segmentation import config
 from src.segmentation.embeddings import get_embeddings, cosine_similarity
+from src.segmentation.preprocess import PreparedText, prepare
 from src.segmentation.splitter import split_sentences
 from src.segmentation.tokenizer import count_tokens
 
@@ -42,8 +49,8 @@ def suggest_lambda(text: str) -> float:
 
 def estimate_optimal_k(
     text: str,
-    model: str = "gpt-4o",
-    fixed_cost: float = 1000.0,
+    model: str = config.TOKENIZER_MODEL,
+    fixed_cost: float = config.QUADRATIC_FIXED_COST,
     coherence_lambda: float = 0.0,
 ) -> int:
     """Estima el número óptimo de segmentos k*.
@@ -74,29 +81,58 @@ def estimate_optimal_k(
     return max(1, round(k_star))
 
 
-def calibrate_fixed_cost(llm_model: str = "gemma2:2b", num_trials: int = 5) -> float:
-    """Calibra el costo fijo midiendo la latencia real del LLM local.
+@dataclass(frozen=True)
+class _FeasibilityCost:
+    unit: str = "segments"
 
-    Corre num_trials inferencias con un prompt mínimo y retorna
-    mean(latencias_ms) * 0.1 como proxy del overhead fijo por segmento.
-    """
-    from src.segmentation.llm_client import run_inference
+    def segment_cost(self, prepared: PreparedText, start: int, end: int) -> float:
+        return 0.0
 
-    latencies: list[float] = []
-    for _ in range(num_trials):
-        result = run_inference(prompt="Hi", model=llm_model)
-        latencies.append(result.latency_ms)
+    def segment_breakdown(self, prepared: PreparedText, start: int, end: int) -> dict[str, float]:
+        return {}
 
-    return float(np.mean(latencies)) * 0.1
+
+def minimum_segments_bound(total_tokens: int, lmax: int) -> int:
+    return max(1, math.ceil(total_tokens / lmax))
+
+
+def feasible_segment_counts(prepared: PreparedText, lmin: int, lmax: int) -> list[int]:
+    from src.segmentation.dp import solve_partition_by_k
+    cost_by_k, _ = solve_partition_by_k(prepared, lmin, lmax, _FeasibilityCost())
+    return sorted(cost_by_k)
+
+
+def nearest_feasible(k: int, feasible: list[int]) -> int:
+    return min(feasible, key=lambda candidate: (abs(candidate - k), candidate))
+
+
+def load_latency_calibration(path: str = config.LATENCY_CALIBRATION_PATH) -> dict:
+    if not os.path.exists(path):
+        raise FileNotFoundError(
+            f"No existe {path}. Ejecuta experiments/latency_calibration.py con Ollama local."
+        )
+    with open(path, encoding="utf-8") as handle:
+        calibration = json.load(handle)
+    environment = calibration["task"]["environment"]
+    return {
+        "cost_model": calibration["cost_model"],
+        "measured_at": environment["measured_at"],
+        "model": environment["model"],
+        "model_digest": environment["model_digest"],
+        "processor": environment["processor"],
+        "r2_linear": calibration["task"]["fits"]["linear"]["r2"],
+        "r2_quadratic": calibration["task"]["fits"]["quadratic"]["r2"],
+        "r2_pure_quadratic": calibration["task"]["fits"]["pure_quadratic"]["r2"],
+    }
 
 
 def validate_calibration(
     text: str,
-    lmin: int = 50,
-    lmax: int = 200,
-    coherence_lambda: float = 0.5,
-    fixed_cost: float = 1000.0,
-    model: str = "gpt-4o",
+    lmin: int = config.LMIN,
+    lmax: int = config.LMAX,
+    coherence_lambda: float = config.QUADRATIC_COHERENCE_LAMBDA,
+    fixed_cost: float = config.QUADRATIC_FIXED_COST,
+    model: str = config.TOKENIZER_MODEL,
     max_sentences: int | None = None,
 ) -> dict:
     """Valida la calibración comparando el k* del DP 2D vs el k* analítico.
@@ -108,13 +144,15 @@ def validate_calibration(
 
     Retorna:
         k_dp                  : k óptimo encontrado por DP 2D
-        k_analytical          : k* estimado analíticamente
+        k_analytical          : k* analítico llevado al k factible más cercano
+        k_analytical_raw      : k* de la fórmula, sin acotar
         deviation_pct         : |k_dp - k_analytical| / max(k_analytical, 1)
-        relative_suboptimality: (cost[k*] - cost[k_dp]) / cost[k_dp], o None si k* ∉ cost_by_k
+        relative_suboptimality: (cost[k*] - cost[k_dp]) / cost[k_dp]
         valid                 : relative_suboptimality <= 0.05
     """
     from src.segmentation.dp import segment_dp_2d
 
+    prepared = prepare(text, model=model, max_sentences=max_sentences)
     dp2d_result = segment_dp_2d(
         text,
         lmin=lmin,
@@ -122,32 +160,29 @@ def validate_calibration(
         model=model,
         coherence_lambda=coherence_lambda,
         fixed_cost=fixed_cost,
-        max_sentences=max_sentences,
+        prepared=prepared,
     )
     k_dp = dp2d_result.num_segments
-    k_analytical = estimate_optimal_k(
-        text, model=model, fixed_cost=fixed_cost, coherence_lambda=coherence_lambda
-    )
-
-    deviation_pct = abs(k_dp - k_analytical) / max(k_analytical, 1)
-
-    if k_analytical in dp2d_result.cost_by_k:
-        cost_at_k_star = dp2d_result.cost_by_k[k_analytical]
-        cost_optimal = dp2d_result.cost_by_k[k_dp]
-        relative_suboptimality = (cost_at_k_star - cost_optimal) / max(cost_optimal, 1e-9)
-        valid = relative_suboptimality <= 0.05
-    else:
-        relative_suboptimality = float("inf")
-        valid = False
+    k_raw = estimate_optimal_k(text, model=model, fixed_cost=fixed_cost, coherence_lambda=coherence_lambda)
+    feasible = sorted(dp2d_result.cost_by_k)
+    k_analytical = nearest_feasible(k_raw, feasible)
+    raw_is_feasible = k_raw in dp2d_result.cost_by_k
+    cost_optimal = dp2d_result.cost_by_k[k_dp]
+    relative_suboptimality = (dp2d_result.cost_by_k[k_analytical] - cost_optimal) / max(cost_optimal, 1e-9)
 
     return {
         "k_dp": k_dp,
         "k_analytical": k_analytical,
-        "deviation_pct": round(deviation_pct, 4),
-        "relative_suboptimality": (
-            round(relative_suboptimality, 4)
-            if relative_suboptimality != float("inf")
-            else None
+        "k_analytical_raw": k_raw,
+        "k_analytical_feasible": raw_is_feasible,
+        "infeasibility_cause": None if raw_is_feasible else (
+            f"k*={k_raw} no es factible con lmin={lmin} y lmax={lmax} "
+            f"(rango {feasible[0]}–{feasible[-1]}); se usa k={k_analytical}"
         ),
-        "valid": valid,
+        "k_min_feasible": feasible[0],
+        "k_max_feasible": feasible[-1],
+        "lower_bound_k": minimum_segments_bound(prepared.total_tokens, lmax),
+        "deviation_pct": round(abs(k_dp - k_analytical) / max(k_analytical, 1), 4),
+        "relative_suboptimality": round(relative_suboptimality, 4),
+        "valid": relative_suboptimality <= 0.05,
     }

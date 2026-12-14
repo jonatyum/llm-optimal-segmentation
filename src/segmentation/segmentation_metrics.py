@@ -149,3 +149,36 @@ def window_diff(reference: list[int], hypothesis: list[int], k: int | None = Non
             errors += 1
 
     return errors / n_windows
+
+
+def boundaries_from_cuts(cuts: list[int], num_sentences: int) -> list[int]:
+    boundaries = [0] * max(num_sentences - 1, 0)
+    for cut in cuts:
+        if not 0 < cut < num_sentences:
+            raise ValueError(f"El corte {cut} queda fuera del rango 1..{num_sentences - 1}.")
+        boundaries[cut - 1] = 1
+    return boundaries
+
+
+def cut_agreement(cuts: list[int], reference_cuts: list[int], tolerance: int = 0) -> dict:
+    matched_cuts = sum(
+        1 for cut in cuts if any(abs(cut - reference) <= tolerance for reference in reference_cuts)
+    )
+    matched_references = sum(
+        1 for reference in reference_cuts if any(abs(cut - reference) <= tolerance for cut in cuts)
+    )
+    precision = matched_cuts / len(cuts) if cuts else None
+    recall = matched_references / len(reference_cuts) if reference_cuts else None
+    if precision is None or recall is None or precision + recall == 0:
+        f1 = None if precision is None or recall is None else 0.0
+    else:
+        f1 = 2 * precision * recall / (precision + recall)
+    return {
+        "tolerance": tolerance,
+        "num_cuts": len(cuts),
+        "num_reference_cuts": len(reference_cuts),
+        "matched_cuts": matched_cuts,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+    }

@@ -219,3 +219,9 @@ __marimo__/
 .venv/
 .env
 *.png
+!outputs/figures/tesis/*.png
+.DS_Store
+.idea/
+docs/references/
+
+outputs/*_progress.json

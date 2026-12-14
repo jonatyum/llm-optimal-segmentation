@@ -49,8 +49,8 @@ def test_related_sentences_higher_coherence_than_unrelated():
 
 
 def test_segment_coherence_single_sentence():
-    score = segment_coherence(["Only one sentence here."])
-    assert score == 1.0
+    assert segment_coherence(["Only one sentence here."]) is None
+    assert compute_coherence_scores(["Only one sentence here."]) == []
 
 
 def test_compute_coherence_scores_length():

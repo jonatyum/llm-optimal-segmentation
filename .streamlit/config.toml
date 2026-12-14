@@ -1,5 +1,9 @@
 [server]
 maxUploadSize = 5
+fileWatcherType = "none"
+
+[client]
+toolbarMode = "minimal"
 
 # Tema fijado a CLARO para la defensa: el diseño (tarjetas blancas, gráficos Plotly con
 # fondo blanco, colores de texto oscuros) está pensado para fondo claro. Fijarlo evita que

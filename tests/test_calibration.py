@@ -1,13 +1,15 @@
 """Tests para src/segmentation/calibration.py."""
 import pytest
-from unittest.mock import patch, MagicMock
 from src.segmentation.calibration import (
     suggest_lambda,
     estimate_optimal_k,
     validate_calibration,
-    calibrate_fixed_cost,
+    feasible_segment_counts,
+    load_latency_calibration,
+    minimum_segments_bound,
+    nearest_feasible,
 )
-from src.segmentation.llm_client import InferenceResult
+from src.segmentation.preprocess import prepare_from_arrays
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
 
@@ -186,59 +188,56 @@ class TestValidateCalibration:
             assert result["valid"] == (sub <= 0.05)
 
 
-# ── calibrate_fixed_cost (con mock de Ollama) ─────────────────────────────────
+# ── cotas de k y calibración de latencia ──────────────────────────────────────
 
-def _fake_inference(latency_ms: float) -> InferenceResult:
-    return InferenceResult(
-        prompt="Hi",
-        response="Hello",
-        model="gemma2:2b",
-        latency_ms=latency_ms,
-        prompt_tokens=2,
-        response_tokens=1,
-        total_tokens=3,
-    )
+class TestFeasibleSegmentCounts:
+    def test_counts_respect_lmin_and_lmax(self):
+        prepared = prepare_from_arrays([10] * 10)
+        assert feasible_segment_counts(prepared, lmin=20, lmax=40) == [3, 4, 5]
+
+    def test_lower_bound_never_exceeds_the_minimum_feasible_count(self):
+        prepared = prepare_from_arrays([30, 5, 30, 5, 30, 5])
+        feasible = feasible_segment_counts(prepared, lmin=0, lmax=40)
+        assert minimum_segments_bound(prepared.total_tokens, 40) <= feasible[0]
+
+    def test_nearest_feasible_prefers_the_smaller_on_ties(self):
+        assert nearest_feasible(10, [3, 4, 5]) == 5
+        assert nearest_feasible(1, [3, 4, 5]) == 3
+        assert nearest_feasible(4, [3, 5]) == 3
 
 
-class TestCalibrateFixedCost:
-    def test_returns_float(self):
-        fake = MagicMock(return_value=_fake_inference(200.0))
-        with patch("src.segmentation.llm_client.run_inference", fake):
-            result = calibrate_fixed_cost(num_trials=3)
-        assert isinstance(result, float)
+class TestValidateCalibrationFeasibility:
+    def test_infeasible_formula_is_reported_and_clamped(self):
+        result = validate_calibration(MEDIUM_TEXT, lmin=10, lmax=200, coherence_lambda=0.5, fixed_cost=1.0)
+        assert result["k_min_feasible"] <= result["k_analytical"] <= result["k_max_feasible"]
+        assert result["k_analytical_feasible"] is False
+        assert "no es factible" in result["infeasibility_cause"]
+        assert isinstance(result["relative_suboptimality"], float)
 
-    def test_value_is_positive(self):
-        fake = MagicMock(return_value=_fake_inference(300.0))
-        with patch("src.segmentation.llm_client.run_inference", fake):
-            result = calibrate_fixed_cost(num_trials=3)
-        assert result > 0.0
+    def test_feasible_formula_has_no_cause(self):
+        result = validate_calibration(MEDIUM_TEXT, lmin=0, lmax=400, coherence_lambda=0.0, fixed_cost=1e6)
+        assert result["k_analytical_raw"] == 1
+        assert result["infeasibility_cause"] is None
 
-    def test_scales_with_latency(self):
-        """Latencia mayor → fixed_cost mayor."""
-        fast = MagicMock(return_value=_fake_inference(100.0))
-        slow = MagicMock(return_value=_fake_inference(500.0))
-        with patch("src.segmentation.llm_client.run_inference", fast):
-            cost_fast = calibrate_fixed_cost(num_trials=3)
-        with patch("src.segmentation.llm_client.run_inference", slow):
-            cost_slow = calibrate_fixed_cost(num_trials=3)
-        assert cost_slow > cost_fast
 
-    def test_correct_num_trials(self):
-        """run_inference debe llamarse exactamente num_trials veces."""
-        fake = MagicMock(return_value=_fake_inference(200.0))
-        with patch("src.segmentation.llm_client.run_inference", fake):
-            calibrate_fixed_cost(num_trials=5)
-        assert fake.call_count == 5
+class TestLoadLatencyCalibration:
+    def test_reads_cost_model_and_environment(self, tmp_path):
+        import json
+        path = tmp_path / "latency.json"
+        fits = {name: {"r2": value} for name, value in (("linear", 0.98), ("quadratic", 0.99), ("pure_quadratic", 0.9))}
+        path.write_text(json.dumps({
+            "cost_model": {"fixed_ms": 700.0, "per_token_ms": 0.9, "per_token_squared_ms": 0.0},
+            "task": {"environment": {"measured_at": "hoy", "model": "gemma2:2b", "model_digest": "abc",
+                                     "processor": "M3"}, "fits": fits},
+        }), encoding="utf-8")
+        calibration = load_latency_calibration(str(path))
+        assert calibration["cost_model"]["fixed_ms"] == 700.0
+        assert calibration["r2_pure_quadratic"] == 0.9
+        assert calibration["model_digest"] == "abc"
 
-    def test_formula_mean_times_0_1(self):
-        """fixed_cost = mean(latencias_ms) * 0.1."""
-        latencies = [100.0, 200.0, 300.0]
-        results = [_fake_inference(lat) for lat in latencies]
-        fake = MagicMock(side_effect=results)
-        with patch("src.segmentation.llm_client.run_inference", fake):
-            result = calibrate_fixed_cost(num_trials=3)
-        expected = (sum(latencies) / len(latencies)) * 0.1
-        assert abs(result - expected) < 1e-9
+    def test_missing_file_explains_how_to_measure(self, tmp_path):
+        with pytest.raises(FileNotFoundError, match="latency_calibration.py"):
+            load_latency_calibration(str(tmp_path / "no_existe.json"))
 
 
 # ── Pipeline end-to-end ───────────────────────────────────────────────────────
@@ -261,24 +260,7 @@ class TestCalibrationEndToEnd:
             MEDIUM_TEXT, lmin=10, lmax=200,
             coherence_lambda=0.5, fixed_cost=1000.0,
         )
-        assert cal["k_analytical"] == k_direct
-
-    def test_pipeline_calibrate_then_validate_with_mock(self):
-        """fixed_cost derivado del mock debe producir calibración válida en texto largo."""
-        fake = MagicMock(return_value=_fake_inference(400.0))
-        with patch("src.segmentation.llm_client.run_inference", fake):
-            cf = calibrate_fixed_cost(num_trials=3)
-
-        cal = validate_calibration(
-            LONG_TEXT, lmin=10, lmax=300,
-            coherence_lambda=suggest_lambda(LONG_TEXT),
-            fixed_cost=cf,
-        )
-        # solo verifica que el pipeline completo corre sin errores y devuelve estructura válida
-        assert "k_dp" in cal
-        assert "k_analytical" in cal
-        assert cal["k_dp"] >= 1
-        assert cal["k_analytical"] >= 1
+        assert cal["k_analytical_raw"] == k_direct
 
     def test_full_pipeline_on_corpus_texts(self):
         """Corre el pipeline completo sobre los 3 textos de prueba."""

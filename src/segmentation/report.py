@@ -1,10 +1,12 @@
 from dataclasses import dataclass
-from src.segmentation.dp import segment_dp, segment_dp_2d, DP2DResult
+from src.segmentation import config
+from src.segmentation.dp import segment_dp, segment_dp_2d, DP2DResult, resolve_cost_model
 from src.segmentation.baseline import segment_baseline
 from src.segmentation.overlap import segment_dp_overlap
 from src.segmentation.sliding_window import segment_sliding_window
 from src.segmentation.texttiling import segment_texttiling
-from src.segmentation.metrics import compute_metrics, compare, compare_full_cost
+from src.segmentation.metrics import compute_metrics, compare, cost_from_spans, spans_from_result
+from src.segmentation.preprocess import prepare
 from src.segmentation.evaluator import evaluate_segmentation
 
 
@@ -23,19 +25,21 @@ class FullReport:
     dp_vs_baseline: dict
     dp_vs_sliding_window: dict
     dp_vs_texttiling: dict
+    cost_function: str = "calibrated"
+    cost_unit: str = "ms"
 
 
 def generate_full_report(
     text: str,
-    lmin: int = 50,
-    lmax: int = 200,
-    overlap: int = 50,
-    model: str = "gpt-4o",
-    coherence_lambda: float = 0.5,
-    overlap_mu: float = 0.3,
-    fixed_cost: float = 1000.0,
+    lmin: int = config.LMIN,
+    lmax: int = config.LMAX,
+    overlap: int = config.SLIDING_WINDOW_OVERLAP,
+    model: str = config.TOKENIZER_MODEL,
+    coherence_lambda: float | None = None,
+    overlap_mu: float = config.OVERLAP_MU,
+    fixed_cost: float | None = None,
     run_llm_evaluation: bool = False,
-    llm_model: str = "gemma2:2b",
+    llm_model: str = config.LLM_MODEL,
 ) -> FullReport:
     from src.segmentation.splitter import split_sentences
     from src.segmentation.tokenizer import count_tokens
@@ -43,35 +47,46 @@ def generate_full_report(
 
     sentences = split_sentences(text)
     total_tokens = count_tokens(text, model=model)
+    prepared = prepare(text, model=model)
+    cost_model = resolve_cost_model(None, coherence_lambda, fixed_cost)
+    quadratic_lambda = config.QUADRATIC_COHERENCE_LAMBDA if coherence_lambda is None else coherence_lambda
+    quadratic_fixed_cost = config.QUADRATIC_FIXED_COST if fixed_cost is None else fixed_cost
+
+    def common_cost(result) -> float:
+        return cost_from_spans(prepared, spans_from_result(result), cost_model)
+
+    def reduction_pct(other_cost: float, dp_cost: float) -> float:
+        return round((other_cost - dp_cost) / other_cost * 100, 2) if other_cost > 0 else 0.0
     lambda_suggested = suggest_lambda(text)
 
     # correr todos los métodos
-    dp_result = segment_dp(
-        text, lmin=lmin, lmax=lmax, model=model,
-        coherence_lambda=coherence_lambda,
-        fixed_cost=fixed_cost,
-    )
-    baseline_result = segment_baseline(text, lmin=lmin, lmax=lmax, model=model)
+    dp_result = segment_dp(text, lmin=lmin, lmax=lmax, model=model, prepared=prepared, cost_model=cost_model)
+    baseline_result = segment_baseline(text, lmin=lmin, lmax=lmax, model=model, prepared=prepared,
+                                       cost_model=cost_model)
     overlap_result = segment_dp_overlap(
         text, lmin=lmin, lmax=lmax, model=model,
-        coherence_lambda=coherence_lambda,
+        coherence_lambda=quadratic_lambda,
         overlap_mu=overlap_mu,
-        fixed_cost=fixed_cost,
+        fixed_cost=quadratic_fixed_cost,
+        prepared=prepared,
     )
-    sw_result = segment_sliding_window(text, lmax=lmax, overlap=overlap, model=model)
-    tt_result = segment_texttiling(text, lmin=lmin, lmax=lmax, model=model)
-    dp2d_result = segment_dp_2d(
-        text, lmin=lmin, lmax=lmax, model=model,
-        coherence_lambda=coherence_lambda,
-        fixed_cost=fixed_cost,
-    )
+    sw_result = segment_sliding_window(text, lmax=lmax, overlap=overlap, model=model, prepared=prepared,
+                                       cost_model=cost_model)
+    tt_result = segment_texttiling(text, lmin=lmin, lmax=lmax, model=model, prepared=prepared,
+                                   cost_model=cost_model)
+    dp2d_result = segment_dp_2d(text, lmin=lmin, lmax=lmax, model=model, prepared=prepared, cost_model=cost_model)
+    dp_cost = common_cost(dp_result)
+    baseline_cost = common_cost(baseline_result)
+    sw_cost = common_cost(sw_result)
+    tt_cost = common_cost(tt_result)
 
     # calibración analítica
-    k_analytical = estimate_optimal_k(text, model=model, fixed_cost=fixed_cost, coherence_lambda=coherence_lambda)
+    k_analytical = estimate_optimal_k(text, model=model, fixed_cost=quadratic_fixed_cost,
+                                      coherence_lambda=quadratic_lambda)
     calibration = validate_calibration(
         text, lmin=lmin, lmax=lmax,
-        coherence_lambda=coherence_lambda,
-        fixed_cost=fixed_cost,
+        coherence_lambda=quadratic_lambda,
+        fixed_cost=quadratic_fixed_cost,
         model=model,
     )
 
@@ -81,12 +96,13 @@ def generate_full_report(
     tt_metrics = compute_metrics(tt_result)
 
     dp_vs_baseline = compare(dp_result, baseline_result)
-    dp_vs_tt = compare_full_cost(dp_result, tt_result, coherence_lambda=coherence_lambda, fixed_cost=fixed_cost, model=model)
+    dp_vs_tt = {
+        "dp_cost": dp_cost,
+        "other_cost": tt_cost,
+        "cost_reduction_pct": reduction_pct(tt_cost, dp_cost),
+    }
     dp_vs_sw = {
-        "cost_reduction_pct": round(
-            (sw_result.total_cost - dp_result.total_cost)
-            / sw_result.total_cost * 100, 2
-        ),
+        "cost_reduction_pct": reduction_pct(sw_cost, dp_cost),
         "segment_diff": sw_result.num_segments - dp_result.num_segments,
         "overlap_token_diff": sw_result.total_overlap_tokens,
     }
@@ -111,7 +127,7 @@ def generate_full_report(
         suggested_lambda=lambda_suggested,
         dp_metrics={
             "num_segments": dp_metrics.num_segments,
-            "total_cost": dp_metrics.total_cost,
+            "total_cost": dp_cost,
             "avg_tokens": dp_metrics.avg_tokens_per_segment,
             "std_tokens": dp_metrics.std_tokens_per_segment,
             "avg_coherence": dp_metrics.avg_coherence,
@@ -119,7 +135,7 @@ def generate_full_report(
         },
         baseline_metrics={
             "num_segments": baseline_metrics.num_segments,
-            "total_cost": baseline_metrics.total_cost,
+            "total_cost": baseline_cost,
             "avg_tokens": baseline_metrics.avg_tokens_per_segment,
             "std_tokens": baseline_metrics.std_tokens_per_segment,
             "avg_coherence": baseline_metrics.avg_coherence,
@@ -133,13 +149,13 @@ def generate_full_report(
         },
         sliding_window_metrics={
             "num_segments": sw_result.num_segments,
-            "total_cost": sw_result.total_cost,
+            "total_cost": sw_cost,
             "total_overlap_tokens": sw_result.total_overlap_tokens,
             "llm_evaluation": llm_sw,
         },
         texttiling_metrics={
             "num_segments": tt_metrics.num_segments,
-            "total_cost": tt_metrics.total_cost,
+            "total_cost": tt_cost,
             "avg_tokens": tt_metrics.avg_tokens_per_segment,
             "std_tokens": tt_metrics.std_tokens_per_segment,
             "avg_coherence": tt_metrics.avg_coherence,
@@ -162,10 +178,12 @@ def generate_full_report(
         },
         dp_2d_analytical=calibration,
         dp_vs_baseline={
-            "cost_reduction_pct": dp_vs_baseline.cost_reduction_pct,
+            "cost_reduction_pct": reduction_pct(baseline_cost, dp_cost),
             "coherence_improvement": dp_vs_baseline.coherence_improvement,
             "segment_diff": dp_vs_baseline.segment_diff,
         },
         dp_vs_sliding_window=dp_vs_sw,
         dp_vs_texttiling=dp_vs_tt,
+        cost_function="calibrated" if cost_model.unit == "ms" else "quadratic",
+        cost_unit=cost_model.unit,
     )

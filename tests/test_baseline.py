@@ -95,3 +95,32 @@ def test_lmin_single_segment_no_merge():
     result = segment_baseline(short_text, lmax=200, lmin=100)
     assert result.num_segments >= 1
     assert result.total_cost > 0
+
+
+def test_greedy_cuts_with_lmin_never_exceed_lmax():
+    import random
+    from src.segmentation.baseline import greedy_cuts
+    from src.segmentation.dp import spans_from_cuts
+    from src.segmentation.preprocess import prepare_from_arrays
+    for seed in range(200):
+        rng = random.Random(seed)
+        prepared = prepare_from_arrays([rng.randint(5, 45) for _ in range(rng.randint(5, 60))])
+        cuts = greedy_cuts(prepared, 300, 30)
+        sizes = [prepared.span_tokens(s, e) for s, e in spans_from_cuts(cuts)]
+        assert max(sizes) <= 300
+        assert cuts[-1] == prepared.num_sentences
+
+
+def test_greedy_cuts_move_the_last_cut_instead_of_overflowing():
+    from src.segmentation.baseline import greedy_cuts
+    from src.segmentation.preprocess import prepare_from_arrays
+    prepared = prepare_from_arrays([100, 100, 90, 10])
+    assert greedy_cuts(prepared, 295, 30) == [2, 4]
+
+
+def test_greedy_cuts_keep_short_tail_when_no_cut_can_move():
+    from src.segmentation.baseline import greedy_cuts
+    from src.segmentation.preprocess import prepare_from_arrays
+    prepared = prepare_from_arrays([100, 100, 20])
+    assert greedy_cuts(prepared, 210, 30) == [1, 3]
+    assert greedy_cuts(prepare_from_arrays([200, 20]), 210, 30) == [1, 2]

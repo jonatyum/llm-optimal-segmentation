@@ -1,123 +1,89 @@
-"""
-Reproducibilidad: genera todos los resultados y figuras de la tesis.
-
-Uso:
-    python experiments/reproduce.py
-    python experiments/reproduce.py --out outputs/results.json
-
-Parámetros canónicos del experimento (los mismos de la tesis):
-    lmin=20, lmax=150, lambda=0.5, mu=0.03, Cf=1000, model=gpt-4o
-"""
-
-import hashlib
+import argparse
+import os
 import subprocess
 import sys
-import os
-import json
-
-# FIX 13: seeds para reproducibilidad del backend torch/transformers
-os.environ["TOKENIZERS_PARALLELISM"] = "false"
-try:
-    import torch
-    torch.manual_seed(42)
-except ImportError:
-    pass
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 
-CANONICAL = dict(
-    lmin=20,
-    lmax=150,
-    overlap=30,
-    model="gpt-4o",
-    coherence_lambda=0.5,
-    mu=0.03,
-    fixed_cost=2000.0,   # Cf=2000 validado empíricamente (15/20 textos con dev≤20%)
-)
+from src.segmentation import config
 
-OUTPUT_JSON = os.path.join(ROOT, "outputs", "benchmark_results.json")
-OUTPUT_LMAX = os.path.join(ROOT, "outputs", "cost_vs_lmax.png")
-OUTPUT_TOKENS = os.path.join(ROOT, "outputs", "comparison_tokens.png")
-CORPUS_PATH = os.path.join(ROOT, "data", "corpus.json")
+EFFICIENCY_EVAL = os.path.join(config.OUTPUTS_DIR, "inference_efficiency_long_eval.json")
+REPRODUCED_CALIBRATION = os.path.join(config.OUTPUTS_DIR, "latency_calibration_reproduccion.json")
 
 
-def _corpus_hash(path: str) -> str:
-    with open(path, "rb") as f:
-        return hashlib.sha256(f.read()).hexdigest()[:16]
-
-
-def run():
-    out_arg = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else OUTPUT_JSON
-
-    corpus_hash = _corpus_hash(CORPUS_PATH) if os.path.exists(CORPUS_PATH) else "N/A"
-
-    cmd = [
-        sys.executable,
-        os.path.join(ROOT, "experiments", "run_benchmark.py"),
-        "--lmin",    str(CANONICAL["lmin"]),
-        "--lmax",    str(CANONICAL["lmax"]),
-        "--overlap", str(CANONICAL["overlap"]),
-        "--model",   CANONICAL["model"],
-        "--lambda",  str(CANONICAL["coherence_lambda"]),
-        "--mu",      str(CANONICAL["mu"]),
-        "--fixed-cost", str(CANONICAL["fixed_cost"]),
-        "--save-json", out_arg,
+def ollama_steps():
+    return [
+        ("Calibración de latencia (sesión de reproducción; no sustituye a la oficial)",
+         ["latency_calibration.py", "--output", REPRODUCED_CALIBRATION]),
+        ("Latencia por método, B-evaluación", ["inference_efficiency.py", "--corpus", "long", "--split", "eval"]),
+        ("Latencia por método, corpus C", ["inference_efficiency.py", "--corpus", "real"]),
+        ("Latencia por método, corpus A", ["inference_efficiency.py", "--corpus", "control"]),
     ]
 
-    print("=" * 60)
-    print("Reproducibilidad — Parámetros canónicos")
-    print("=" * 60)
-    for k, v in CANONICAL.items():
-        print(f"  {k:<20} {v}")
-    print(f"\nCorpus SHA-256 (16 hex): {corpus_hash}")
-    print(f"JSON → {out_arg}")
-    print(f"Figuras → {OUTPUT_LMAX}")
-    print(f"         {OUTPUT_TOKENS}")
-    print("=" * 60 + "\n")
 
-    result = subprocess.run(cmd, cwd=ROOT)
-    if result.returncode != 0:
-        sys.exit(result.returncode)
-
-    # Encadenar los scripts de análisis que dependen del benchmark
-    analysis_scripts = [
-        (["experiments/statistical_analysis.py"],          "Análisis estadístico"),
-        (["experiments/sensitivity_analysis.py",
-          "--n-texts", "10", "--max-sentences", "150"],    "Análisis de sensibilidad"),
-        (["experiments/complexity_analysis.py",
-          "--max-n", "200", "--reps", "3"],                 "Análisis de complejidad"),
-        (["experiments/case_studies.py", "--n-texts", "8"],"Casos de estudio"),
-        (["experiments/corpus_analysis.py"],               "Caracterización del corpus"),
+def deterministic_steps(with_efficiency):
+    statistics_step = (
+        ("Contraste de hipótesis con latencia medida (DEC-21)",
+         ["statistical_analysis.py", "--benchmark", os.path.join(config.OUTPUTS_DIR, "benchmark_long_eval.json"),
+          "--efficiency", EFFICIENCY_EVAL])
+        if with_efficiency else
+        ("Contraste de H2 y anticipo de H1 con latencia predicha (no es el contraste de H1)",
+         ["statistical_analysis.py", "--benchmark", os.path.join(config.OUTPUTS_DIR, "benchmark_long_eval.json"),
+          "--output", os.path.join(config.OUTPUTS_DIR, "statistical_results_long_eval_predicted.json")])
+    )
+    steps = [
+        ("Benchmark, corpus A (control)", ["run_benchmark.py", "--corpus", "control"]),
+        ("Benchmark, B-desarrollo", ["run_benchmark.py", "--corpus", "long", "--split", "dev"]),
+        ("Elección del peso de coherencia (B-desarrollo)", ["coherence_weight_selection.py"]),
+        ("Benchmark, B-evaluación", ["run_benchmark.py", "--corpus", "long", "--split", "eval"]),
+        ("Benchmark, corpus C", ["run_benchmark.py", "--corpus", "real"]),
+        statistics_step,
+        ("Sensibilidad (B-evaluación, descriptiva)", ["sensitivity_analysis.py"]),
+        ("Complejidad del núcleo del DP", ["complexity_analysis.py"]),
+        ("Estudios de caso y análisis de fallos", ["case_studies.py"]),
+        ("Caracterización de los corpus", ["corpus_analysis.py"]),
+        ("Ablación del tokenizador (B-evaluación, descriptiva)", ["tokenizer_ablation.py"]),
     ]
-    for args, label in analysis_scripts:
-        print(f"\n→ {label}...")
-        r = subprocess.run([sys.executable] + args, cwd=ROOT)
-        if r.returncode != 0:
-            print(f"  ⚠ {label} falló (continúa)")
+    if with_efficiency:
+        steps.append(("Validación del modelo de costo contra la latencia medida", ["cost_validation.py"]))
+    steps.append(("Figuras de la tesis", ["thesis_figures.py"]))
+    return steps
 
-    if os.path.exists(out_arg):
-        with open(out_arg, encoding="utf-8") as f:
-            data = json.load(f)
-        agg = data["aggregates"]
-        stats = data.get("statistics", {})
-        print("\n" + "=" * 60)
-        print("Resultados agregados (para la tesis)")
-        print("=" * 60)
-        print(f"  DP vs Baseline (reducción costo):   {agg['avg_dp_vs_baseline_pct']:.2f}%")
-        print(f"  DP vs Sliding Window (reducción):   {agg['avg_dp_vs_sw_pct']:.2f}%")
-        print(f"  Coherencia promedio DP:              {agg['avg_coherence_dp']:.4f}")
-        print(f"  Coherencia promedio Baseline:        {agg['avg_coherence_baseline']:.4f}")
-        print(f"  Mejora coherencia:                  +{agg['avg_coherence_dp'] - agg['avg_coherence_baseline']:.4f}")
-        if stats and "comparisons" in stats:
-            for c in stats["comparisons"]:
-                print(f"  {c['comparison']:<30} d={c['cohens_d']:.2f}  p={c['p_value']:.4f}")
-        print("=" * 60)
-        print("\nOutputs generados en outputs/:")
-        for f in sorted(os.listdir(os.path.join(ROOT, "outputs"))):
-            if f.endswith((".json", ".png")):
-                print(f"  {f}")
-        print("=" * 60)
+
+def run_step(index, total, label, arguments):
+    print(f"\n[{index}/{total}] {label}", flush=True)
+    started = time.time()
+    completed = subprocess.run([sys.executable, os.path.join(ROOT, "experiments", arguments[0]), *arguments[1:]],
+                               cwd=ROOT)
+    if completed.returncode != 0:
+        print(f"FALLO en el paso {index} ({label}): código {completed.returncode}", flush=True)
+        sys.exit(completed.returncode)
+    print(f"[{index}/{total}] terminado en {time.time() - started:.0f} s", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Regenera todos los resultados de la tesis")
+    parser.add_argument("--with-ollama", action="store_true",
+                        help="Incluye la calibración y la latencia por método (requieren Ollama y unas 8 h con el "
+                             "equipo libre)")
+    args = parser.parse_args()
+
+    steps = ollama_steps() if args.with_ollama else []
+    with_efficiency = args.with_ollama or os.path.exists(EFFICIENCY_EVAL)
+    steps += deterministic_steps(with_efficiency)
+    if not args.with_ollama:
+        print("AVISO: se omiten la calibración de latencia y la medición por método (requieren Ollama); "
+              "use --with-ollama para incluirlas.")
+    if not with_efficiency:
+        print("AVISO: no existe outputs/inference_efficiency_long_eval.json; H1 queda sin contrastar y se omite "
+              "la validación del modelo de costo.")
+    print(f"{len(steps)} pasos")
+    for index, (label, arguments) in enumerate(steps, 1):
+        run_step(index, len(steps), label, arguments)
+    print("\nTodos los pasos terminaron sin error.")
 
 
 if __name__ == "__main__":
-    run()
+    main()

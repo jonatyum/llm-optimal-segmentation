@@ -1,284 +1,216 @@
-"""
-Análisis estadístico completo sobre resultados del benchmark.
-
-Carga outputs/benchmark_results.json (generado por run_benchmark.py --save-json)
-y calcula para cada comparación DP vs método alternativo:
-  - Media de reducción de costo con IC al 95%
-  - t-test pareado
-  - Cohen's d (tamaño del efecto)
-  - Corrección FDR de Benjamini-Hochberg para comparaciones múltiples
-  - Boxplots de distribución de reducciones
-
-Uso:
-    python experiments/statistical_analysis.py
-    python experiments/statistical_analysis.py --results outputs/benchmark_results.json
-"""
-
-import sys
-import os
-import json
 import argparse
+import json
+import math
+import os
+import sys
+from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np
 import scipy.stats
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
 
-OUTPUTS_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "outputs",
-)
-DEFAULT_RESULTS = os.path.join(OUTPUTS_DIR, "benchmark_results.json")
+from src.segmentation import config
+from src.segmentation.provenance import git_state
+
+ALPHA = 0.05
+NON_INFERIORITY_MARGIN = 0.05
+DP = "dp_calibrated"
+DP_NO_COHERENCE = "dp_no_coherence"
+DP_QUADRATIC = "dp_quadratic"
+BASELINE = "baseline"
 
 
-def _fdr_bh(p_values: list[float]) -> list[float]:
-    """Corrección FDR de Benjamini-Hochberg con enforcement de monotonicidad."""
-    n = len(p_values)
-    order = sorted(range(n), key=lambda i: p_values[i])
-    adjusted = [p_values[order[i]] * n / (i + 1) for i in range(n)]
-    for i in range(n - 2, -1, -1):
-        adjusted[i] = min(adjusted[i], adjusted[i + 1])
-    result = [0.0] * n
-    for rank, idx in enumerate(order):
-        result[idx] = min(adjusted[rank], 1.0)
+def holm(p_values):
+    order = sorted(range(len(p_values)), key=lambda i: p_values[i])
+    adjusted = [0.0] * len(p_values)
+    running = 0.0
+    for rank, index in enumerate(order):
+        running = max(running, min(1.0, (len(p_values) - rank) * p_values[index]))
+        adjusted[index] = running
+    return adjusted
+
+
+def rank_biserial(differences):
+    nonzero = differences[differences != 0]
+    if len(nonzero) == 0:
+        return 0.0
+    ranks = scipy.stats.rankdata(np.abs(nonzero))
+    positive = ranks[nonzero > 0].sum()
+    negative = ranks[nonzero < 0].sum()
+    return float((positive - negative) / ranks.sum())
+
+
+def paired_less(treatment, control):
+    treatment = np.asarray(treatment, dtype=float)
+    control = np.asarray(control, dtype=float)
+    differences = treatment - control
+    n = len(differences)
+    summary = {
+        "n": n,
+        "treatment_mean": float(treatment.mean()),
+        "control_mean": float(control.mean()),
+        "mean_difference": float(differences.mean()),
+        "median_difference": float(np.median(differences)),
+        "treatment_better": int((differences < 0).sum()),
+        "ties": int((differences == 0).sum()),
+        "rank_biserial": rank_biserial(differences),
+    }
+    if n >= 2 and differences.std(ddof=1) > 0:
+        interval = scipy.stats.t.interval(0.95, n - 1, loc=differences.mean(), scale=scipy.stats.sem(differences))
+        summary["mean_difference_ci95"] = [float(interval[0]), float(interval[1])]
+    else:
+        summary["mean_difference_ci95"] = None
+    if n >= 3 and differences.std(ddof=1) > 0:
+        wilcoxon = scipy.stats.wilcoxon(differences, alternative="less", zero_method="wilcox")
+        t_test = scipy.stats.ttest_rel(treatment, control, alternative="less")
+        summary.update(
+            test="Wilcoxon de rangos con signo (unilateral)",
+            statistic=float(wilcoxon.statistic),
+            p_value=float(wilcoxon.pvalue),
+            sensitivity_t_p_value=float(t_test.pvalue),
+            shapiro_p_value=float(scipy.stats.shapiro(differences).pvalue),
+        )
+    else:
+        summary.update(shapiro_p_value=None, test=None, statistic=None, p_value=None, sensitivity_t_p_value=None)
+    return summary
+
+
+def non_inferiority(treatment, control, margin=NON_INFERIORITY_MARGIN):
+    log_ratio = np.log(np.asarray(treatment, dtype=float) / np.asarray(control, dtype=float))
+    bound = math.log1p(margin)
+    n = len(log_ratio)
+    summary = {
+        "n": n,
+        "margin": margin,
+        "geometric_mean_ratio": float(np.exp(log_ratio.mean())),
+        "max_ratio": float(np.exp(log_ratio.max())),
+    }
+    if n >= 2 and log_ratio.std(ddof=1) > 0:
+        upper = log_ratio.mean() + scipy.stats.t.ppf(1 - ALPHA, n - 1) * scipy.stats.sem(log_ratio)
+        test = scipy.stats.ttest_1samp(log_ratio, bound, alternative="less")
+        summary.update(ratio_upper_one_sided_95=float(math.exp(upper)), p_value=float(test.pvalue),
+                       non_inferior=bool(upper < bound))
+    else:
+        summary.update(ratio_upper_one_sided_95=float(np.exp(log_ratio.max())), p_value=None,
+                       non_inferior=bool(log_ratio.max() < bound))
+    return summary
+
+
+def benchmark_values(benchmark, lmax, method, field):
+    values = []
+    for document in benchmark["documents"]:
+        row = document["by_lmax"][str(lmax)][method]
+        if field in ("pk", "window_diff", "f1_tolerance_2"):
+            values.append(row["boundaries"][field])
+        else:
+            values.append(row[field])
+    return values
+
+
+def mean_over_lmax(benchmark, lmax_values, method, field):
+    per_lmax = np.array([benchmark_values(benchmark, lmax, method, field) for lmax in lmax_values])
+    return per_lmax.mean(axis=0)
+
+
+def measured_latency(efficiency, lmax, method):
+    by_document = {row["document"]: row["latency_ms"]
+                   for row in efficiency["summary"][str(lmax)][method]["documents"]}
+    return by_document
+
+
+def analyze(benchmark, efficiency=None):
+    lmax_values = benchmark["params"]["lmax"]
+    result = {"h1_calls": {}, "h1_latency_vs_baseline": {}, "h1_latency_vs_quadratic": {},
+              "h2_pk_vs_no_coherence": {}, "secondary_pk_vs_baseline": {}}
+    for lmax in lmax_values:
+        key = str(lmax)
+        dp_calls = benchmark_values(benchmark, lmax, DP, "num_calls")
+        result["h1_calls"][key] = {
+            "dp_calls": dp_calls,
+            "baseline_calls": benchmark_values(benchmark, lmax, BASELINE, "num_calls"),
+            "dp_no_coherence_calls": benchmark_values(benchmark, lmax, DP_NO_COHERENCE, "num_calls"),
+        }
+        if efficiency is not None:
+            dp_latency = measured_latency(efficiency, lmax, DP)
+            baseline_latency = measured_latency(efficiency, lmax, BASELINE)
+            quadratic_latency = measured_latency(efficiency, lmax, DP_QUADRATIC)
+            shared = sorted(set(dp_latency) & set(baseline_latency))
+            source = "measured"
+            dp_values = [dp_latency[d] for d in shared]
+            baseline_values = [baseline_latency[d] for d in shared]
+            quadratic_shared = sorted(set(dp_latency) & set(quadratic_latency))
+            quadratic_pair = ([dp_latency[d] for d in quadratic_shared], [quadratic_latency[d] for d in quadratic_shared])
+        else:
+            source = "predicted"
+            dp_values = benchmark_values(benchmark, lmax, DP, "predicted_latency_ms")
+            baseline_values = benchmark_values(benchmark, lmax, BASELINE, "predicted_latency_ms")
+            quadratic_pair = (dp_values, benchmark_values(benchmark, lmax, DP_QUADRATIC, "predicted_latency_ms"))
+        result["h1_latency_vs_baseline"][key] = {"source": source, **non_inferiority(dp_values, baseline_values)}
+        result["h1_latency_vs_quadratic"][key] = {"source": source, **paired_less(*quadratic_pair)}
+        result["h2_pk_vs_no_coherence"][key] = paired_less(benchmark_values(benchmark, lmax, DP, "pk"),
+                                                            benchmark_values(benchmark, lmax, DP_NO_COHERENCE, "pk"))
+        result["secondary_pk_vs_baseline"][key] = paired_less(benchmark_values(benchmark, lmax, DP, "pk"),
+                                                               benchmark_values(benchmark, lmax, BASELINE, "pk"))
+    result["h2_primary_mean_pk_over_lmax"] = paired_less(
+        mean_over_lmax(benchmark, lmax_values, DP, "pk"),
+        mean_over_lmax(benchmark, lmax_values, DP_NO_COHERENCE, "pk"),
+    )
+    for family in ("h2_pk_vs_no_coherence", "secondary_pk_vs_baseline", "h1_latency_vs_quadratic"):
+        keys = [k for k, v in result[family].items() if v.get("p_value") is not None]
+        for k, adjusted in zip(keys, holm([result[family][k]["p_value"] for k in keys])):
+            result[family][k]["p_value_holm"] = adjusted
+            result[family][k]["significant"] = adjusted < ALPHA
     return result
 
 
-def cohens_d_paired(a: np.ndarray, b: np.ndarray) -> float:
-    """Cohen's d para muestras pareadas: d = mean(b-a) / std(b-a, ddof=1)."""
-    diff = b - a
-    sd = np.std(diff, ddof=1)
-    return float(np.mean(diff) / sd) if sd > 0 else 0.0
-
-
-def _effect_label(d: float) -> str:
-    abs_d = abs(d)
-    if abs_d >= 0.8:
-        return "grande"
-    if abs_d >= 0.5:
-        return "medio"
-    if abs_d >= 0.2:
-        return "pequeño"
-    return "despreciable"
-
-
-def analyze_comparison(
-    label: str,
-    dp_costs: np.ndarray,
-    other_costs: np.ndarray,
-) -> dict:
-    """Estadísticas completas para una comparación DP vs método alternativo."""
-    n = len(dp_costs)
-    # Reducción porcentual: positivo = DP es mejor (menor costo)
-    reductions = (other_costs - dp_costs) / np.where(other_costs > 0, other_costs, 1.0) * 100
-    mean_red = float(np.mean(reductions))
-    std_red = float(np.std(reductions, ddof=1))
-    sem = scipy.stats.sem(reductions)
-    if sem == 0 or np.isnan(sem):
-        ci = (mean_red, mean_red)
-        t_stat, p_value = 0.0, 1.0
-    else:
-        ci = scipy.stats.t.interval(0.95, df=n - 1, loc=mean_red, scale=sem)
-        t_stat, p_value = scipy.stats.ttest_rel(other_costs, dp_costs)
-    d = cohens_d_paired(dp_costs, other_costs)
-
-    return {
-        "comparison": label,
-        "n": n,
-        "mean_reduction_pct": round(mean_red, 4),
-        "std_reduction_pct": round(std_red, 4),
-        "ci95_low": round(float(ci[0]), 4),
-        "ci95_high": round(float(ci[1]), 4),
-        "t_stat": round(float(t_stat), 6),
-        "p_value": round(float(p_value), 6),
-        "cohens_d": round(d, 4),
-        "effect_size": _effect_label(d),
-        "significant": bool(p_value < 0.05),
-        "reductions": reductions.tolist(),
-    }
-
-
-def run_analysis(results: list[dict]) -> list[dict]:
-    # full_cost disponible desde benchmarks recientes; fallback a total_cost
-    dp_full    = np.array([r["dp"].get("full_cost", r["dp"]["total_cost"]) for r in results])
-    base_full  = np.array([r["baseline"].get("full_cost", r["baseline"]["total_cost"]) for r in results])
-    dp_native  = np.array([r["dp"]["total_cost"] for r in results])
-    sw_costs   = np.array([r["sliding_window"]["total_cost"] for r in results
-                           if "sliding_window" in r])
-    ov_costs   = np.array([r["dp_overlap"]["total_cost"] for r in results
-                           if "dp_overlap" in r])
-    tt_costs   = np.array([r["texttiling"]["total_cost"] for r in results
-                           if "texttiling" in r])
-
-    comparisons = [
-        analyze_comparison("DP vs Baseline", dp_full, base_full),
-    ]
-    if len(sw_costs) == len(dp_native):
-        comparisons.append(analyze_comparison("DP vs Sliding Window", dp_native, sw_costs))
-    if len(ov_costs) == len(dp_native):
-        comparisons.append(analyze_comparison("DP vs DP+Overlap", dp_native, ov_costs))
-    if len(tt_costs) == len(dp_native):
-        comparisons.append(analyze_comparison("DP vs TextTiling", dp_native, tt_costs))
-
-    # FDR sobre las 4 comparaciones
-    p_values = [c["p_value"] for c in comparisons]
-    fdr_corrected = _fdr_bh(p_values)
-    for comp, p_fdr in zip(comparisons, fdr_corrected):
-        comp["p_value_fdr"] = round(p_fdr, 6)
-        comp["significant_fdr"] = bool(p_fdr < 0.05)
-
-    return comparisons
-
-
-def print_analysis(comparisons: list[dict]) -> None:
-    sep = "═" * 100
-    thin = "─" * 100
-    print(sep)
-    print(f"{'ANÁLISIS ESTADÍSTICO — DP Óptimo vs Métodos Alternativos':^100}")
-    print(sep)
-    print(
-        f"  {'Comparación':<28} {'Reduc.%':>8} {'IC 95%':>20} "
-        f"{'t':>9} {'p':>10} {'p(FDR)':>10} {'d':>7} {'Efecto':<12} {'Sig.':>5}"
-    )
-    print("  " + thin)
-
-    for c in comparisons:
-        sig = "✓" if c["significant"] else "✗"
-        fdr_sig = "✓" if c["significant_fdr"] else "✗"
-        print(
-            f"  {c['comparison']:<28} "
-            f"{c['mean_reduction_pct']:>7.2f}% "
-            f"[{c['ci95_low']:>6.2f}%,{c['ci95_high']:>6.2f}%] "
-            f"{c['t_stat']:>9.4f} "
-            f"{c['p_value']:>10.4f} "
-            f"{c['p_value_fdr']:>10.4f} "
-            f"{c['cohens_d']:>7.4f} "
-            f"{c['effect_size']:<12} "
-            f"{sig}/{fdr_sig}"
-        )
-
-    print("  " + thin)
-    print("  Sig. = significativo (α=0.05) sin corr. / con FDR (Benjamini-Hochberg)")
-    print("  Reducción: % de reducción de costo; positivo = DP es mejor")
-    print("  Cohen's d: |d|≥0.8 grande, ≥0.5 medio, ≥0.2 pequeño, <0.2 despreciable")
-    print(sep)
-
-    print("\nDetalle por comparación:\n")
-    for c in comparisons:
-        print(f"  {c['comparison']}  (n={c['n']} textos):")
-        print(f"    Reducción media:   {c['mean_reduction_pct']:.2f}% ± {c['std_reduction_pct']:.2f}%")
-        print(f"    IC 95%:            [{c['ci95_low']:.2f}%, {c['ci95_high']:.2f}%]")
-        print(f"    t({c['n']-1}) = {c['t_stat']:.4f},  p = {c['p_value']:.4f},  p_FDR = {c['p_value_fdr']:.4f}")
-        print(f"    Cohen's d = {c['cohens_d']:.4f}  ({c['effect_size']})")
-        print(f"    Significativo (α=0.05): {'Sí' if c['significant'] else 'No'}  |  Sig. FDR: {'Sí' if c['significant_fdr'] else 'No'}")
-        print()
-
-
-def _plot_boxplots(comparisons: list[dict], out_path: str) -> None:
-    colors = ["#378ADD", "#EF9F27", "#1D9E75", "#7B5EA7"]
-    fig, ax = plt.subplots(figsize=(13, 7))
-
-    data = [c["reductions"] for c in comparisons]
-    labels = [c["comparison"].replace("DP vs ", "") for c in comparisons]
-
-    bp = ax.boxplot(
-        data,
-        tick_labels=labels,
-        patch_artist=True,
-        notch=False,
-        widths=0.5,
-        medianprops=dict(color="white", linewidth=2.5),
-        flierprops=dict(marker="o", markersize=4, alpha=0.6),
-        whiskerprops=dict(linestyle="--", linewidth=1.2, color="#555"),
-        capprops=dict(linewidth=1.2, color="#555"),
-    )
-    for patch, color in zip(bp["boxes"], colors):
-        patch.set_facecolor(color)
-        patch.set_alpha(0.82)
-    for flier, color in zip(bp["fliers"], colors):
-        flier.set_color(color)
-
-    # Scatter de puntos individuales
-    for i, (comp, color) in enumerate(zip(comparisons, colors), 1):
-        jitter = np.random.default_rng(42).uniform(-0.12, 0.12, len(comp["reductions"]))
-        ax.scatter(
-            np.full(len(comp["reductions"]), i) + jitter,
-            comp["reductions"],
-            color=color, alpha=0.55, s=30, zorder=3,
-        )
-
-    ax.axhline(0, color="#d62728", linestyle="--", linewidth=1.4, alpha=0.75)
-
-    # Anotaciones d y p — justo encima del cap superior de cada caja
-    whisker_tops = [max(w.get_ydata()) for w in bp["whiskers"][1::2]]
-    y_range = ax.get_ylim()[1] - ax.get_ylim()[0]
-    for i, (comp, top) in enumerate(zip(comparisons, whisker_tops), 1):
-        sig_text = f"d = {comp['cohens_d']:.2f}\np = {comp['p_value']:.3f}"
-        ax.text(i, top + y_range * 0.03, sig_text,
-                ha="center", va="bottom", fontsize=9, color="#222",
-                bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.7))
-
-    ax.set_ylabel("Reducción de costo vs DP (%)", fontsize=12)
-    ax.set_title(
-        "DP Óptimo: reducción de costo vs métodos alternativos\n"
-        "Cada punto = un texto del corpus · Caja = IQR · Línea blanca = mediana",
-        fontsize=12, pad=14,
-    )
-    ax.tick_params(axis="x", labelsize=11)
-    ax.grid(True, axis="y", alpha=0.3)
-
-    patches = [
-        mpatches.Patch(color=c, label=f"{comp['comparison']} — {comp['effect_size']} (d={comp['cohens_d']:.2f})")
-        for comp, c in zip(comparisons, colors)
-    ]
-    ax.legend(
-        handles=patches + [plt.Line2D([0], [0], color="#d62728", linestyle="--",
-                                       linewidth=1.4, label="Sin reducción")],
-        fontsize=9, loc="lower right",
-    )
-
-    plt.tight_layout()
-    plt.savefig(out_path, dpi=150, bbox_inches="tight")
-    plt.close()
-    print(f"Figura guardada: {out_path}")
+def print_summary(result):
+    primary = result["h2_primary_mean_pk_over_lmax"]
+    print(f"H2 principal (Pk medio de los lmax, por documento): DP {primary['treatment_mean']:.3f} vs "
+          f"sin coherencia {primary['control_mean']:.3f}; mejor en {primary['treatment_better']}/{primary['n']}; "
+          f"{primary['test']}, p={primary['p_value']}")
+    for lmax, row in result["h2_pk_vs_no_coherence"].items():
+        latency = result["h1_latency_vs_baseline"][lmax]
+        secondary = result["secondary_pk_vs_baseline"][lmax]
+        print(f"\nlmax = {lmax}")
+        print(f"  H1 latencia DP/Baseline ({latency['source']}): razón media {latency['geometric_mean_ratio']:.3f}, "
+              f"cota superior 95 % {latency['ratio_upper_one_sided_95']:.3f}, no inferior: {latency['non_inferior']}")
+        print(f"  H2 Pk DP vs DP sin coherencia: {row['treatment_mean']:.3f} vs {row['control_mean']:.3f}, "
+              f"mejor en {row['treatment_better']}/{row['n']}, {row['test']}, p Holm={row.get('p_value_holm')}")
+        print(f"  Secundaria Pk DP vs Baseline: {secondary['treatment_mean']:.3f} vs {secondary['control_mean']:.3f}, "
+              f"mejor en {secondary['treatment_better']}/{secondary['n']}, p Holm={secondary.get('p_value_holm')}")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Análisis estadístico del benchmark")
-    parser.add_argument(
-        "--results", type=str, default=DEFAULT_RESULTS,
-        help="Ruta al JSON de resultados del benchmark"
-    )
-    parser.add_argument("--no-plots", action="store_true", help="Omitir figuras")
+    parser = argparse.ArgumentParser(description="Contraste de la hipótesis operativa (DEC-21)")
+    parser.add_argument("--benchmark", required=True)
+    parser.add_argument("--efficiency", default=None)
+    parser.add_argument("--output", default=os.path.join(config.OUTPUTS_DIR, "statistical_results.json"))
     args = parser.parse_args()
 
-    if not os.path.exists(args.results):
-        print(f"ERROR: No se encuentra {args.results}")
-        print("Ejecuta primero:")
-        print("  python experiments/run_benchmark.py --save-json outputs/benchmark_results.json")
-        sys.exit(1)
-
-    with open(args.results, encoding="utf-8") as f:
-        data = json.load(f)
-    results = data["results"]
-    print(f"Cargados {len(results)} textos desde {args.results}\n")
-
-    comparisons = run_analysis(results)
-    print_analysis(comparisons)
-
-    out_json = os.path.join(OUTPUTS_DIR, "statistical_results.json")
-    os.makedirs(OUTPUTS_DIR, exist_ok=True)
-    with open(out_json, "w", encoding="utf-8") as f:
-        json.dump({"n_texts": len(results), "comparisons": comparisons}, f,
-                  indent=2, ensure_ascii=False)
-    print(f"Resultados guardados: {out_json}")
-
-    if not args.no_plots:
-        _plot_boxplots(comparisons, os.path.join(OUTPUTS_DIR, "statistical_analysis.png"))
+    with open(args.benchmark, encoding="utf-8") as handle:
+        benchmark = json.load(handle)
+    efficiency = None
+    if args.efficiency:
+        with open(args.efficiency, encoding="utf-8") as handle:
+            efficiency = json.load(handle)
+    result = {
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        **git_state(),
+        "benchmark": os.path.relpath(os.path.abspath(args.benchmark), config.ROOT_DIR),
+        "efficiency": os.path.relpath(os.path.abspath(args.efficiency), config.ROOT_DIR) if args.efficiency else None,
+        "corpus": benchmark["corpus"],
+        "split": benchmark["split"],
+        "corpus_sha256": benchmark["corpus_sha256"],
+        "alpha": ALPHA,
+        "non_inferiority_margin": NON_INFERIORITY_MARGIN,
+        "multiple_comparisons": "Holm por familia de contrastes (un contraste por lmax)",
+        **analyze(benchmark, efficiency),
+    }
+    print_summary(result)
+    with open(args.output, "w", encoding="utf-8") as handle:
+        json.dump(result, handle, ensure_ascii=False, indent=2)
+    print(f"\nGuardado en {args.output}")
 
 
 if __name__ == "__main__":

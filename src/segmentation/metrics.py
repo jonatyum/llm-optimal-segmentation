@@ -1,15 +1,9 @@
 from dataclasses import dataclass
+from src.segmentation import config
+from src.segmentation.cost import CostModel, QuadraticCost, partition_cost
+from src.segmentation.embeddings import segment_coherence
 from src.segmentation.models import SegmentationResult
-from src.segmentation.embeddings import segment_coherence, get_embeddings
-from src.segmentation.dp import (
-    _build_similarity_arrays,
-    _avg_coherence,
-    _build_cumulative_tokens,
-    _compute_cost,
-    DEFAULT_FIXED_COST,
-    DEFAULT_LAMBDA,
-)
-from src.segmentation.tokenizer import count_tokens_batch
+from src.segmentation.preprocess import PreparedText, prepare_sentences
 
 
 @dataclass
@@ -21,7 +15,10 @@ class SegmentationMetrics:
     min_tokens: int
     max_tokens: int
     total_tokens: int
-    avg_coherence: float
+    avg_coherence: float | None
+    weighted_coherence: float | None = None
+    coherence_pairs: int = 0
+    single_sentence_segments: int = 0
 
 
 @dataclass
@@ -30,7 +27,7 @@ class ComparisonReport:
     baseline: SegmentationMetrics
     cost_reduction_pct: float
     segment_diff: int
-    coherence_improvement: float
+    coherence_improvement: float | None
 
 
 def compute_metrics(result: SegmentationResult) -> SegmentationMetrics:
@@ -41,10 +38,16 @@ def compute_metrics(result: SegmentationResult) -> SegmentationMetrics:
     std = (sum((t - avg) ** 2 for t in token_counts) / n) ** 0.5
 
     coherence_scores = [
-        segment_coherence(s.sentences)
-        for s in result.segments
+        score for score in (segment_coherence(s.sentences) for s in result.segments)
+        if score is not None
     ]
-    avg_coherence = sum(coherence_scores) / len(coherence_scores)
+    avg_coherence = sum(coherence_scores) / len(coherence_scores) if coherence_scores else None
+    sentence_counts = [len(s.sentences) for s in result.segments]
+    pairs = sum(count - 1 for count in sentence_counts if count > 1)
+    internal_similarity = sum(
+        segment_coherence(s.sentences) * (len(s.sentences) - 1)
+        for s in result.segments if len(s.sentences) > 1
+    )
 
     return SegmentationMetrics(
         num_segments=n,
@@ -54,8 +57,17 @@ def compute_metrics(result: SegmentationResult) -> SegmentationMetrics:
         min_tokens=min(token_counts),
         max_tokens=max(token_counts),
         total_tokens=total,
-        avg_coherence=round(avg_coherence, 4),
+        avg_coherence=round(avg_coherence, 4) if avg_coherence is not None else None,
+        weighted_coherence=round(internal_similarity / pairs, 4) if pairs else None,
+        coherence_pairs=pairs,
+        single_sentence_segments=sum(1 for count in sentence_counts if count == 1),
     )
+
+
+def format_optional(value: float | None, spec: str = "") -> str:
+    if value is None:
+        return "—"
+    return format(value, spec)
 
 
 def compare(
@@ -72,7 +84,8 @@ def compare(
     )
 
     coherence_improvement = (
-        dp_metrics.avg_coherence - baseline_metrics.avg_coherence
+        None if dp_metrics.avg_coherence is None or baseline_metrics.avg_coherence is None
+        else dp_metrics.avg_coherence - baseline_metrics.avg_coherence
     )
 
     return ComparisonReport(
@@ -80,15 +93,69 @@ def compare(
         baseline=baseline_metrics,
         cost_reduction_pct=round(cost_reduction, 2),
         segment_diff=baseline_metrics.num_segments - dp_metrics.num_segments,
-        coherence_improvement=round(coherence_improvement, 4),
+        coherence_improvement=round(coherence_improvement, 4) if coherence_improvement is not None else None,
     )
+
+
+def spans_from_result(result) -> list[tuple[int, int]]:
+    if all(segment.start >= 0 for segment in result.segments):
+        return [(segment.start, segment.end) for segment in result.segments]
+    spans = []
+    offset = 0
+    for segment in result.segments:
+        spans.append((offset, offset + len(segment.sentences)))
+        offset += len(segment.sentences)
+    return spans
+
+
+def boundary_cuts(spans: list[tuple[int, int]]) -> list[int]:
+    return sorted({start for start, _ in spans if start > 0})
+
+
+def cost_from_spans(
+    prepared: PreparedText,
+    spans: list[tuple[int, int]],
+    cost_model: CostModel,
+) -> float:
+    return partition_cost(prepared, spans, cost_model)
+
+
+def coherence_summary(prepared: PreparedText, spans: list[tuple[int, int]]) -> dict:
+    pairs = 0
+    internal = 0.0
+    single = 0
+    for start, end in spans:
+        if end - start < 2:
+            single += 1
+            continue
+        pairs += end - start - 1
+        internal += prepared.prefix_sims[end - 1] - prepared.prefix_sims[start]
+    cuts = boundary_cuts(spans)
+    cut_similarities = [prepared.sims[cut - 1] for cut in cuts]
+    block_sims = prepared.block_sims or prepared.sims
+    cut_block_similarities = [block_sims[cut - 1] for cut in cuts]
+    return {
+        "weighted_coherence": internal / pairs if pairs else None,
+        "coherence_pairs": pairs,
+        "single_sentence_segments": single,
+        "single_sentence_share": single / len(spans) if spans else 0.0,
+        "num_cuts": len(cuts),
+        "mean_cut_similarity": sum(cut_similarities) / len(cuts) if cuts else None,
+        "sum_cut_similarity": sum(cut_similarities),
+        "mean_cut_block_similarity": sum(cut_block_similarities) / len(cuts) if cuts else None,
+        "sum_cut_block_similarity": sum(cut_block_similarities),
+        "mean_block_similarity": sum(block_sims) / len(block_sims) if block_sims else None,
+        "mean_adjacent_similarity": (
+            sum(prepared.sims) / len(prepared.sims) if prepared.sims else None
+        ),
+    }
 
 
 def recompute_full_cost(
     result: SegmentationResult,
-    coherence_lambda: float = DEFAULT_LAMBDA,
-    fixed_cost: float = DEFAULT_FIXED_COST,
-    model: str = "gpt-4o",
+    coherence_lambda: float = config.QUADRATIC_COHERENCE_LAMBDA,
+    fixed_cost: float = config.QUADRATIC_FIXED_COST,
+    model: str = config.TOKENIZER_MODEL,
 ) -> float:
     """Re-evalúa el costo total de cualquier segmentación con la función completa del DP.
 
@@ -96,46 +163,25 @@ def recompute_full_cost(
     la misma función: t² * (1 + λ*(1-coh)) + Cf, en lugar del total_cost que
     el baseline calcula como pura suma de t².
     """
-    # Reconstruir la lista completa de oraciones preservando el orden
-    all_sentences: list[str] = []
-    for seg in result.segments:
-        all_sentences.extend(seg.sentences)
-
-    if not all_sentences:
+    sentences = [sentence for segment in result.segments for sentence in segment.sentences]
+    if not sentences:
         return 0.0
-
-    token_lens = count_tokens_batch(all_sentences, model=model)
-    embeddings = get_embeddings(all_sentences)
-    _, prefix_sims = _build_similarity_arrays(embeddings)
-    cumtok = _build_cumulative_tokens(token_lens)
-
-    # Construir mapa oración → índice global para ubicar los cortes
-    total_cost = 0.0
-    sentence_offset = 0
-    for seg in result.segments:
-        n_sents = len(seg.sentences)
-        start = sentence_offset
-        end = sentence_offset + n_sents
-        span = cumtok[end] - cumtok[start]
-        total_cost += _compute_cost(
-            token_count=span,
-            prefix_sims=prefix_sims,
-            start=start,
-            end=end,
-            coherence_lambda=coherence_lambda,
-            fixed_cost=fixed_cost,
-        )
-        sentence_offset = end
-
-    return total_cost
+    spans = []
+    offset = 0
+    for segment in result.segments:
+        spans.append((offset, offset + len(segment.sentences)))
+        offset += len(segment.sentences)
+    prepared = prepare_sentences(sentences, model=model)
+    quadratic = QuadraticCost(coherence_lambda=coherence_lambda, fixed_cost=fixed_cost)
+    return cost_from_spans(prepared, spans, quadratic)
 
 
 def compare_full_cost(
     dp_result: SegmentationResult,
     other_result: SegmentationResult,
-    coherence_lambda: float = DEFAULT_LAMBDA,
-    fixed_cost: float = DEFAULT_FIXED_COST,
-    model: str = "gpt-4o",
+    coherence_lambda: float = config.QUADRATIC_COHERENCE_LAMBDA,
+    fixed_cost: float = config.QUADRATIC_FIXED_COST,
+    model: str = config.TOKENIZER_MODEL,
 ) -> dict:
     """Compara dos segmentaciones usando la función de costo completa del DP.
 

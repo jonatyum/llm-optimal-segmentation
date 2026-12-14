@@ -1,0 +1,179 @@
+{
+ "generated_at": "2026-11-14T07:57:21.118222+00:00",
+ "model": "gemma2:2b",
+ "model_details": {
+  "parent_model": "",
+  "format": "gguf",
+  "family": "gemma2",
+  "families": [
+   "gemma2"
+  ],
+  "parameter_size": "2.6B",
+  "quantization_level": "Q4_0"
+ },
+ "seed": 20261114,
+ "temperature": 0.7,
+ "num_ctx": 2048,
+ "num_predict": 420,
+ "max_attempts": 5,
+ "word_ranges": [
+  [
+   70,
+   100
+  ],
+  [
+   110,
+   150
+  ],
+  [
+   150,
+   190
+  ]
+ ],
+ "min_words": 50,
+ "max_words": 260,
+ "system_prompt": "Eres un redactor de textos divulgativos en español. Escribe un único párrafo expositivo, en prosa continua, sin títulos, sin listas, sin negritas y sin dirigirte al lector. Alterna oraciones breves con oraciones largas. No menciones la sección ni el documento.",
+ "prompt_template": "Tema del documento: {title}.\nSección: {section}.\nDesarrolla en un párrafo de entre {low} y {high} palabras esta idea: {point}.",
+ "outline_sha256": "a04166242b1852a8e3494d2a10877c1683648e23ffc8ae7776b9747db9bf6ff9",
+ "corpus_sha256": "1ee4626d6f37e932efe9c02dda10071113679c51778196a73aa123023a70119e",
+ "paragraphs": 672,
+ "paragraphs_with_retries": 0,
+ "rejected_generations": 0,
+ "documents": [
+  {
+   "id": "quinua_altiplano",
+   "length_group": "5k",
+   "split": "eval",
+   "gemma_tokens": 5302,
+   "words": 4107,
+   "num_sections": 6,
+   "num_paragraphs": 28
+  },
+  {
+   "id": "faros_maritimos",
+   "length_group": "5k",
+   "split": "eval",
+   "gemma_tokens": 6073,
+   "words": 4698,
+   "num_sections": 6,
+   "num_paragraphs": 28
+  },
+  {
+   "id": "apicultura_colmena",
+   "length_group": "5k",
+   "split": "dev",
+   "gemma_tokens": 5726,
+   "words": 4373,
+   "num_sections": 6,
+   "num_paragraphs": 28
+  },
+  {
+   "id": "agua_urbana",
+   "length_group": "5k",
+   "split": "eval",
+   "gemma_tokens": 5540,
+   "words": 4341,
+   "num_sections": 6,
+   "num_paragraphs": 28
+  },
+  {
+   "id": "imprenta_libro",
+   "length_group": "5k",
+   "split": "eval",
+   "gemma_tokens": 5554,
+   "words": 4317,
+   "num_sections": 6,
+   "num_paragraphs": 29
+  },
+  {
+   "id": "volcanes",
+   "length_group": "8k",
+   "split": "dev",
+   "gemma_tokens": 8506,
+   "words": 6452,
+   "num_sections": 7,
+   "num_paragraphs": 42
+  },
+  {
+   "id": "ferrocarril_latam",
+   "length_group": "8k",
+   "split": "eval",
+   "gemma_tokens": 8486,
+   "words": 6732,
+   "num_sections": 8,
+   "num_paragraphs": 42
+  },
+  {
+   "id": "sueno_humano",
+   "length_group": "8k",
+   "split": "eval",
+   "gemma_tokens": 8618,
+   "words": 6738,
+   "num_sections": 8,
+   "num_paragraphs": 44
+  },
+  {
+   "id": "ruta_seda",
+   "length_group": "8k",
+   "split": "eval",
+   "gemma_tokens": 8833,
+   "words": 6832,
+   "num_sections": 8,
+   "num_paragraphs": 42
+  },
+  {
+   "id": "energia_eolica",
+   "length_group": "8k",
+   "split": "eval",
+   "gemma_tokens": 8114,
+   "words": 6396,
+   "num_sections": 7,
+   "num_paragraphs": 42
+  },
+  {
+   "id": "oceanos",
+   "length_group": "12k",
+   "split": "eval",
+   "gemma_tokens": 12254,
+   "words": 9418,
+   "num_sections": 9,
+   "num_paragraphs": 62
+  },
+  {
+   "id": "aviacion_comercial",
+   "length_group": "12k",
+   "split": "eval",
+   "gemma_tokens": 12565,
+   "words": 9895,
+   "num_sections": 10,
+   "num_paragraphs": 61
+  },
+  {
+   "id": "nutricion_humana",
+   "length_group": "12k",
+   "split": "eval",
+   "gemma_tokens": 12982,
+   "words": 10018,
+   "num_sections": 11,
+   "num_paragraphs": 66
+  },
+  {
+   "id": "migraciones_animales",
+   "length_group": "12k",
+   "split": "eval",
+   "gemma_tokens": 12549,
+   "words": 9759,
+   "num_sections": 9,
+   "num_paragraphs": 63
+  },
+  {
+   "id": "arquitectura_gotica",
+   "length_group": "12k",
+   "split": "dev",
+   "gemma_tokens": 13671,
+   "words": 10233,
+   "num_sections": 10,
+   "num_paragraphs": 67
+  }
+ ]
+}

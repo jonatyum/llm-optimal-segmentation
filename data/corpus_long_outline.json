@@ -1,0 +1,1397 @@
+{
+ "seed": 20261114,
+ "documents": [
+  {
+   "id": "quinua_altiplano",
+   "title": "El cultivo de la quinua en el altiplano andino",
+   "domain": "Agricultura",
+   "length_group": "5k",
+   "sections": [
+    {
+     "title": "Origen y domesticación",
+     "points": [
+      "La domesticación de la quinua hace miles de años en torno al lago Titicaca",
+      "El papel de la quinua en la alimentación de las culturas andinas prehispánicas",
+      "La marginación del cultivo durante la colonia frente al trigo y la cebada"
+     ]
+    },
+    {
+     "title": "La planta y sus variedades",
+     "points": [
+      "Descripción botánica de la planta: tallo, hojas, panoja y grano",
+      "La diversidad de colores y ecotipos del altiplano, de los salares y de los valles",
+      "Las saponinas que recubren el grano y su función protectora",
+      "El ciclo vegetativo desde la siembra hasta la madurez",
+      "Los parientes silvestres y la conservación de semillas en bancos de germoplasma",
+      "Los programas de mejora genética y la selección de variedades precoces"
+     ]
+    },
+    {
+     "title": "Suelos y clima",
+     "points": [
+      "La tolerancia de la quinua a las heladas, la sequía y los suelos salinos",
+      "La influencia de la altitud y de la radiación solar en el rendimiento"
+     ]
+    },
+    {
+     "title": "Labores de cultivo",
+     "points": [
+      "La preparación del terreno y el barbecho antes de la siembra",
+      "La siembra manual y mecanizada y las épocas en que se realiza",
+      "La rotación con papa y el descanso de la tierra",
+      "El uso de abono de llama y de oveja como fertilizante",
+      "El control de plagas como la polilla de la quinua",
+      "Las aves que consumen el grano y los métodos para ahuyentarlas",
+      "La cosecha: el corte, el secado en arcos y la trilla",
+      "El venteo y la limpieza del grano después de la trilla",
+      "El almacenamiento del grano y la protección contra la humedad y los roedores"
+     ]
+    },
+    {
+     "title": "Procesamiento y consumo",
+     "points": [
+      "La eliminación de la saponina mediante lavado y escarificado",
+      "El valor nutricional de la quinua: proteínas y aminoácidos esenciales",
+      "Los platos tradicionales elaborados con quinua en la región andina",
+      "Los productos industriales derivados: harinas, hojuelas y bebidas"
+     ]
+    },
+    {
+     "title": "Comercio y desafíos",
+     "points": [
+      "El auge de la exportación y sus efectos sobre los precios locales",
+      "La presión sobre los suelos y el abandono de los periodos de descanso",
+      "Las organizaciones de productores y la certificación orgánica",
+      "La competencia de nuevos países productores fuera de los Andes"
+     ]
+    }
+   ],
+   "split": "eval"
+  },
+  {
+   "id": "faros_maritimos",
+   "title": "Historia y funcionamiento de los faros marítimos",
+   "domain": "Ingeniería",
+   "length_group": "5k",
+   "sections": [
+    {
+     "title": "Los faros de la Antigüedad",
+     "points": [
+      "El faro de Alejandría como referencia de la navegación antigua",
+      "Las torres de señales romanas y la Torre de Hércules",
+      "Las hogueras costeras medievales mantenidas por monasterios y gremios"
+     ]
+    },
+    {
+     "title": "La construcción en el mar",
+     "points": [
+      "Los problemas de cimentar una torre sobre rocas batidas por el oleaje",
+      "El faro de Eddystone y sus sucesivas reconstrucciones",
+      "El uso de sillares de granito encajados y de cemento hidráulico",
+      "Los faros de estructura metálica sobre pilotes en fondos arenosos",
+      "La logística de las obras: barcos, mareas y temporadas de trabajo",
+      "La forma cónica de las torres y su resistencia al viento y a las olas",
+      "Los faros construidos en acantilados y cabos de difícil acceso"
+     ]
+    },
+    {
+     "title": "La luz",
+     "points": [
+      "La evolución de las fuentes de luz: leña, carbón, aceite y petróleo",
+      "La lente de Fresnel y la concentración del haz luminoso",
+      "Los mecanismos de relojería que hacían girar la óptica",
+      "La llegada de la lámpara eléctrica y de las lámparas de descarga",
+      "El alcance luminoso y su relación con la altura de la torre"
+     ]
+    },
+    {
+     "title": "Señales y códigos",
+     "points": [
+      "Los destellos característicos que permiten identificar cada faro",
+      "Las señales sonoras de niebla: campanas, sirenas y bocinas",
+      "Los colores de las torres y las marcas diurnas"
+     ]
+    },
+    {
+     "title": "La vida del farero",
+     "points": [
+      "Las tareas diarias del farero: limpiar la óptica y cuidar la lámpara",
+      "El aislamiento de las familias en faros alejados de la costa",
+      "El abastecimiento de víveres y de combustible en lugares remotos",
+      "Los temporales y los relatos de rescates de náufragos",
+      "Los libros de registro y las observaciones meteorológicas del farero"
+     ]
+    },
+    {
+     "title": "Automatización y patrimonio",
+     "points": [
+      "La automatización de los faros y la desaparición del oficio",
+      "La navegación por satélite y la pérdida de protagonismo del faro",
+      "La conversión de antiguos faros en museos y alojamientos",
+      "La conservación de los faros como patrimonio histórico y paisajístico",
+      "El papel actual de los faros como ayuda complementaria a la navegación"
+     ]
+    }
+   ],
+   "split": "eval"
+  },
+  {
+   "id": "apicultura_colmena",
+   "title": "La apicultura y la vida de la colmena",
+   "domain": "Zoología",
+   "length_group": "5k",
+   "sections": [
+    {
+     "title": "La sociedad de las abejas",
+     "points": [
+      "Las tres castas de la colmena: reina, obreras y zánganos",
+      "El reparto de tareas de las obreras según su edad",
+      "La puesta de huevos de la reina y el desarrollo de las larvas",
+      "La comunicación mediante feromonas dentro de la colonia",
+      "La danza con la que las abejas indican la posición de las flores",
+      "La regulación de la temperatura del nido en verano y en invierno",
+      "La enjambrazón como forma de reproducción de la colonia",
+      "La defensa de la colmena y el comportamiento de las abejas guardianas",
+      "La vida breve de las obreras en la temporada de mayor actividad"
+     ]
+    },
+    {
+     "title": "El panal",
+     "points": [
+      "La secreción de cera y la construcción de las celdas hexagonales",
+      "La distribución de la cría, el polen y la miel en los panales"
+     ]
+    },
+    {
+     "title": "De la flor a la miel",
+     "points": [
+      "La recolección del néctar y su transformación en miel",
+      "La recolección de polen y su importancia como alimento de las larvas",
+      "El propóleo y su uso para sellar y desinfectar la colmena",
+      "La jalea real y la alimentación de las futuras reinas"
+     ]
+    },
+    {
+     "title": "El trabajo del apicultor",
+     "points": [
+      "La colmena de cuadros móviles y sus partes",
+      "El uso del ahumador y de la ropa de protección",
+      "Las revisiones periódicas de la colonia a lo largo del año",
+      "La extracción de la miel: desoperculado, centrifugado y filtrado",
+      "La alimentación artificial en épocas de escasez de flores",
+      "La cría de reinas y la división de colonias",
+      "La trashumancia de las colmenas siguiendo las floraciones"
+     ]
+    },
+    {
+     "title": "Enfermedades y amenazas",
+     "points": [
+      "El ácaro varroa y los daños que causa en las colonias",
+      "Las enfermedades de la cría como la loque americana",
+      "Los efectos de los plaguicidas sobre las abejas",
+      "La avispa asiática y otros depredadores de las colmenas"
+     ]
+    },
+    {
+     "title": "Polinización",
+     "points": [
+      "El papel de las abejas en la polinización de cultivos y plantas silvestres",
+      "El alquiler de colmenas para polinizar frutales y almendros"
+     ]
+    }
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "agua_urbana",
+   "title": "El abastecimiento de agua y el saneamiento en las ciudades",
+   "domain": "Ingeniería civil",
+   "length_group": "5k",
+   "sections": [
+    {
+     "title": "Las fuentes de agua",
+     "points": [
+      "La captación de agua en ríos, embalses y acuíferos",
+      "Los acueductos de la Antigüedad y el transporte por gravedad",
+      "La desalación del agua de mar en regiones costeras áridas",
+      "La protección de las cuencas y de las zonas de recarga"
+     ]
+    },
+    {
+     "title": "Potabilización",
+     "points": [
+      "La coagulación y la decantación de las partículas en suspensión",
+      "La filtración por lechos de arena y por carbón activado",
+      "La desinfección con cloro, ozono o luz ultravioleta",
+      "Los controles de calidad del agua y los parámetros que se miden",
+      "El descubrimiento del vínculo entre agua contaminada y cólera en el siglo XIX",
+      "La eliminación de sabores, olores y dureza del agua",
+      "El tratamiento de aguas con hierro, manganeso o arsénico"
+     ]
+    },
+    {
+     "title": "La red de distribución",
+     "points": [
+      "Los depósitos elevados y la presión en la red",
+      "Las tuberías de fundición, acero y plástico y su mantenimiento",
+      "Las fugas en la red y los métodos para detectarlas"
+     ]
+    },
+    {
+     "title": "El consumo",
+     "points": [
+      "Los usos domésticos del agua y el consumo por habitante",
+      "Los contadores y las tarifas como herramientas de gestión",
+      "Las campañas de ahorro durante los periodos de sequía"
+     ]
+    },
+    {
+     "title": "Alcantarillado",
+     "points": [
+      "Las redes de alcantarillado unitarias y separativas",
+      "Las cloacas históricas y la reforma sanitaria de las grandes ciudades",
+      "El drenaje de las aguas de lluvia y la prevención de inundaciones",
+      "Los pavimentos permeables y los tanques de tormenta",
+      "El mantenimiento de colectores y la obstrucción por residuos sólidos"
+     ]
+    },
+    {
+     "title": "Depuración de aguas residuales",
+     "points": [
+      "El pretratamiento: desbaste, desarenado y desengrasado",
+      "El tratamiento biológico por fangos activados",
+      "La digestión de los lodos y la producción de biogás",
+      "La reutilización del agua depurada para riego y usos industriales",
+      "Los contaminantes emergentes como fármacos y microplásticos",
+      "El vertido del agua tratada a ríos y mares y su control"
+     ]
+    }
+   ],
+   "split": "eval"
+  },
+  {
+   "id": "imprenta_libro",
+   "title": "La imprenta de tipos móviles y la difusión del libro",
+   "domain": "Historia de la técnica",
+   "length_group": "5k",
+   "sections": [
+    {
+     "title": "El libro antes de la imprenta",
+     "points": [
+      "La copia manuscrita en los monasterios medievales",
+      "El pergamino y la llegada del papel a Europa",
+      "Los talleres de copistas vinculados a las universidades",
+      "La impresión xilográfica con planchas de madera"
+     ]
+    },
+    {
+     "title": "La invención",
+     "points": [
+      "El taller de Gutenberg en Maguncia y sus socios",
+      "La fundición de tipos metálicos mediante un molde ajustable",
+      "La aleación de plomo, estaño y antimonio de los tipos",
+      "La tinta grasa adecuada para el metal",
+      "La adaptación de la prensa de husillo a la impresión",
+      "La Biblia de cuarenta y dos líneas como primera gran obra impresa",
+      "Los antecedentes de los tipos móviles en China y Corea"
+     ]
+    },
+    {
+     "title": "El trabajo en el taller",
+     "points": [
+      "La composición de las líneas en el componedor y la galera",
+      "La imposición de las páginas en la forma y el plegado de los pliegos",
+      "El entintado con balas y el tiraje en la prensa",
+      "La corrección de pruebas y las erratas",
+      "La encuadernación como oficio separado de la impresión"
+     ]
+    },
+    {
+     "title": "La expansión por Europa",
+     "points": [
+      "La difusión de la imprenta por las ciudades comerciales europeas",
+      "Los incunables y sus características",
+      "Los impresores humanistas y las ediciones de autores clásicos",
+      "La invención de la letra cursiva y del libro de pequeño formato",
+      "La llegada de la imprenta a América en el siglo XVI"
+     ]
+    },
+    {
+     "title": "Consecuencias culturales",
+     "points": [
+      "El abaratamiento del libro y el aumento de lectores",
+      "La imprenta y la difusión de la Reforma protestante",
+      "La fijación de las lenguas vernáculas y de la ortografía",
+      "La circulación de obras científicas con grabados e ilustraciones",
+      "Los pliegos sueltos, los almanaques y la literatura popular"
+     ]
+    },
+    {
+     "title": "Control y censura",
+     "points": [
+      "Los privilegios de impresión y las licencias previas",
+      "Los índices de libros prohibidos y la censura",
+      "El nacimiento de la noción de autor y de los derechos sobre la obra"
+     ]
+    }
+   ],
+   "split": "eval"
+  },
+  {
+   "id": "volcanes",
+   "title": "Los volcanes: formación, erupciones y convivencia",
+   "domain": "Geología",
+   "length_group": "8k",
+   "sections": [
+    {
+     "title": "El origen del magma",
+     "points": [
+      "La estructura interna de la Tierra y la fusión parcial del manto",
+      "Las dorsales oceánicas y el vulcanismo de separación de placas",
+      "Las zonas de subducción y los arcos volcánicos",
+      "Los puntos calientes y las cadenas de islas volcánicas",
+      "La composición del magma y su contenido en sílice y gases",
+      "Las cámaras magmáticas y el ascenso del magma hacia la superficie"
+     ]
+    },
+    {
+     "title": "Tipos de volcanes",
+     "points": [
+      "Los volcanes en escudo de pendientes suaves",
+      "Los estratovolcanes formados por capas de lava y ceniza",
+      "Los conos de escoria y los domos de lava",
+      "Las calderas originadas por el colapso del edificio volcánico"
+     ]
+    },
+    {
+     "title": "Las erupciones",
+     "points": [
+      "Las erupciones efusivas y las coladas de lava fluida",
+      "Las erupciones explosivas y las columnas de ceniza",
+      "Los flujos piroclásticos y su velocidad destructiva",
+      "Los lahares o corrientes de lodo volcánico",
+      "La escala que mide la explosividad de una erupción",
+      "La erupción del Vesubio que sepultó Pompeya",
+      "La explosión del Krakatoa y sus efectos en todo el planeta",
+      "La erupción del monte Santa Helena en 1980",
+      "La tragedia de Armero causada por el Nevado del Ruiz",
+      "Las erupciones fisurales de Islandia",
+      "Los gases volcánicos y su peligro para las personas y el ganado",
+      "Los tsunamis provocados por erupciones y deslizamientos"
+     ]
+    },
+    {
+     "title": "Productos volcánicos",
+     "points": [
+      "Los tipos de lava solidificada: cordada, en bloques y almohadillada",
+      "La ceniza, el lapilli y las bombas volcánicas",
+      "La obsidiana, la piedra pómez y el basalto como rocas volcánicas"
+     ]
+    },
+    {
+     "title": "Vigilancia",
+     "points": [
+      "Los sismógrafos y los enjambres de temblores que preceden a una erupción",
+      "La medición de la deformación del terreno con satélites e inclinómetros",
+      "El análisis de los gases emitidos por las fumarolas",
+      "Los mapas de peligro y los niveles de alerta",
+      "Los planes de evacuación y la comunicación con la población",
+      "Las dificultades para predecir el momento exacto de una erupción"
+     ]
+    },
+    {
+     "title": "Efectos sobre el clima",
+     "points": [
+      "Los aerosoles de azufre y el enfriamiento global tras grandes erupciones",
+      "El año sin verano que siguió a la erupción del Tambora"
+     ]
+    },
+    {
+     "title": "Vivir junto a un volcán",
+     "points": [
+      "La fertilidad de los suelos volcánicos y la agricultura",
+      "La energía geotérmica en regiones volcánicas",
+      "Las aguas termales y el turismo volcánico",
+      "Las ciudades construidas en zonas de riesgo volcánico",
+      "Los minerales y materiales de construcción de origen volcánico",
+      "Las creencias y mitos asociados a los volcanes",
+      "La reconstrucción de las comunidades después de una erupción",
+      "El cierre de aeropuertos por nubes de ceniza",
+      "Los volcanes submarinos y el nacimiento de nuevas islas"
+     ]
+    }
+   ],
+   "split": "dev"
+  },
+  {
+   "id": "ferrocarril_latam",
+   "title": "Historia del ferrocarril en América Latina",
+   "domain": "Historia económica",
+   "length_group": "8k",
+   "sections": [
+    {
+     "title": "Los primeros trazados",
+     "points": [
+      "La línea de La Habana a Güines de 1837 y su relación con el azúcar",
+      "Los primeros ferrocarriles de México, Perú, Chile y Argentina",
+      "El ferrocarril de Panamá y el tránsito entre los dos océanos"
+     ]
+    },
+    {
+     "title": "Capital e ingenieros",
+     "points": [
+      "Las inversiones británicas en las compañías ferroviarias",
+      "Las concesiones estatales y las garantías de rentabilidad",
+      "Los ingenieros extranjeros y los contratistas de las obras",
+      "La mano de obra: peones locales e inmigrantes",
+      "Las enfermedades y la mortalidad en la construcción en zonas tropicales",
+      "La importación de locomotoras, rieles y carbón",
+      "Las diferencias de ancho de vía y sus consecuencias"
+     ]
+    },
+    {
+     "title": "Ferrocarriles de montaña",
+     "points": [
+      "El Ferrocarril Central del Perú y el cruce de los Andes",
+      "Los zigzags, túneles y viaductos de las líneas andinas",
+      "El ferrocarril de Arica a La Paz y la salida al mar",
+      "El ferrocarril trasandino entre Argentina y Chile",
+      "Los sistemas de cremallera en las pendientes más fuertes",
+      "El ferrocarril de Guayaquil a Quito y la Nariz del Diablo"
+     ]
+    },
+    {
+     "title": "Ferrocarril y exportación",
+     "points": [
+      "Las líneas del salitre en el desierto de Atacama",
+      "El ferrocarril y la expansión del café en Brasil",
+      "La red pampeana y la exportación de cereales y carne",
+      "Los ferrocarriles mineros de Bolivia y la plata y el estaño",
+      "Las líneas bananeras de Centroamérica",
+      "El trazado en abanico hacia los puertos y la falta de conexión interior"
+     ]
+    },
+    {
+     "title": "Ciudades y sociedad",
+     "points": [
+      "Las estaciones como nuevos centros de la vida urbana",
+      "Los pueblos nacidos junto a las vías",
+      "La unificación de la hora y los horarios de los trenes",
+      "Los sindicatos ferroviarios y las grandes huelgas",
+      "El ferrocarril en la Revolución mexicana",
+      "El correo, los periódicos y la circulación de noticias por tren",
+      "El viaje en tren en la literatura y la memoria popular"
+     ]
+    },
+    {
+     "title": "Nacionalización",
+     "points": [
+      "La compra de las compañías extranjeras por los Estados a mediados del siglo XX",
+      "Las empresas estatales y sus problemas de financiación",
+      "La electrificación y la llegada de las locomotoras diésel"
+     ]
+    },
+    {
+     "title": "Declive",
+     "points": [
+      "La competencia de las carreteras, los camiones y los autobuses",
+      "El cierre de ramales y el abandono de estaciones",
+      "Las privatizaciones de finales del siglo XX",
+      "La pérdida de los servicios de pasajeros de larga distancia",
+      "Los pueblos que quedaron aislados al desaparecer el tren"
+     ]
+    },
+    {
+     "title": "Presente",
+     "points": [
+      "Los trenes de carga de minerales y granos en la actualidad",
+      "Los metros y trenes de cercanías de las grandes ciudades",
+      "Los trenes turísticos y la recuperación de antiguas líneas",
+      "Los proyectos de corredores bioceánicos",
+      "La conservación de locomotoras y estaciones como patrimonio"
+     ]
+    }
+   ],
+   "split": "eval"
+  },
+  {
+   "id": "sueno_humano",
+   "title": "El sueño humano: fisiología, trastornos e higiene",
+   "domain": "Medicina",
+   "length_group": "8k",
+   "sections": [
+    {
+     "title": "Qué es el sueño",
+     "points": [
+      "El sueño como estado activo y reversible del cerebro",
+      "El registro del sueño mediante la polisomnografía",
+      "Las hipótesis sobre la función biológica del sueño"
+     ]
+    },
+    {
+     "title": "Fases del sueño",
+     "points": [
+      "Las fases de sueño ligero al inicio de la noche",
+      "El sueño profundo de ondas lentas",
+      "El sueño de movimientos oculares rápidos y los sueños",
+      "La sucesión de ciclos a lo largo de la noche",
+      "La parálisis muscular durante el sueño de movimientos oculares rápidos",
+      "Los cambios de la respiración y del ritmo cardíaco al dormir",
+      "La consolidación de la memoria durante el sueño",
+      "La limpieza de desechos metabólicos del cerebro durante la noche",
+      "La secreción de la hormona del crecimiento en el sueño profundo"
+     ]
+    },
+    {
+     "title": "El reloj biológico",
+     "points": [
+      "El ritmo circadiano y el núcleo supraquiasmático",
+      "La melatonina y el efecto de la luz sobre su secreción",
+      "La presión de sueño acumulada durante la vigilia y la adenosina",
+      "Los cronotipos matutino y vespertino",
+      "El desfase horario tras los viajes largos"
+     ]
+    },
+    {
+     "title": "El sueño a lo largo de la vida",
+     "points": [
+      "El sueño de los recién nacidos y de los niños pequeños",
+      "El retraso del sueño en la adolescencia",
+      "Los cambios del sueño en la edad adulta y en la vejez",
+      "El sueño durante el embarazo"
+     ]
+    },
+    {
+     "title": "Privación de sueño",
+     "points": [
+      "Los efectos de la falta de sueño sobre la atención y la memoria",
+      "La somnolencia y los accidentes de tráfico y laborales",
+      "La relación entre sueño insuficiente, obesidad y diabetes",
+      "El sueño y el sistema inmunitario",
+      "El trabajo por turnos y sus consecuencias para la salud",
+      "La falta de sueño y el estado de ánimo"
+     ]
+    },
+    {
+     "title": "Trastornos",
+     "points": [
+      "El insomnio crónico y sus causas",
+      "La apnea obstructiva del sueño y el ronquido",
+      "El tratamiento de la apnea con presión positiva continua",
+      "La narcolepsia y los ataques de sueño",
+      "El síndrome de piernas inquietas",
+      "El sonambulismo y los terrores nocturnos",
+      "Las pesadillas y el trastorno de conducta del sueño",
+      "Los riesgos del uso prolongado de somníferos",
+      "La terapia cognitivo-conductual para el insomnio"
+     ]
+    },
+    {
+     "title": "Higiene del sueño",
+     "points": [
+      "La regularidad de los horarios de acostarse y levantarse",
+      "Las condiciones del dormitorio: oscuridad, silencio y temperatura",
+      "La cafeína, el alcohol y las cenas copiosas",
+      "Las pantallas y la luz azul antes de dormir",
+      "El ejercicio físico y la calidad del sueño",
+      "La siesta y su duración recomendable"
+     ]
+    },
+    {
+     "title": "El sueño en la cultura",
+     "points": [
+      "El sueño en dos periodos de las sociedades preindustriales",
+      "La luz eléctrica y la reducción de las horas de sueño"
+     ]
+    }
+   ],
+   "split": "eval"
+  },
+  {
+   "id": "ruta_seda",
+   "title": "La Ruta de la Seda",
+   "domain": "Historia",
+   "length_group": "8k",
+   "sections": [
+    {
+     "title": "Orígenes",
+     "points": [
+      "Las misiones de Zhang Qian y la apertura de China hacia el oeste",
+      "El interés chino por los caballos de Asia Central",
+      "El comercio entre el Imperio romano y China a través de intermediarios",
+      "El origen moderno del nombre Ruta de la Seda"
+     ]
+    },
+    {
+     "title": "Los caminos",
+     "points": [
+      "El corredor de Gansu y los oasis del desierto de Taklamakán",
+      "Los pasos de montaña del Pamir y del Tian Shan",
+      "Las rutas por Persia y Mesopotamia hasta el Mediterráneo",
+      "Las rutas de las estepas del norte",
+      "La ruta marítima por el océano Índico y los monzones",
+      "Las ciudades caravaneras de Samarcanda y Bujará",
+      "Los caravasares y el descanso de las caravanas",
+      "El camello bactriano y la organización de una caravana",
+      "Los peligros del viaje: tormentas de arena, sed y bandidos"
+     ]
+    },
+    {
+     "title": "Las mercancías",
+     "points": [
+      "La seda y el secreto de su fabricación",
+      "Las especias, el incienso y los perfumes",
+      "El jade, las piedras preciosas y el vidrio",
+      "El papel y la porcelana como productos chinos",
+      "Los caballos, las pieles y los metales",
+      "Los comerciantes sogdianos como intermediarios"
+     ]
+    },
+    {
+     "title": "Ideas y religiones",
+     "points": [
+      "La expansión del budismo de la India a China",
+      "Las cuevas de Dunhuang y sus manuscritos",
+      "El cristianismo nestoriano y el maniqueísmo en Asia Central",
+      "La llegada del islam a Asia Central",
+      "La transmisión de la fabricación del papel hacia el oeste",
+      "La difusión de la pólvora, la brújula y la imprenta",
+      "El intercambio de plantas cultivadas y de alimentos",
+      "Los instrumentos musicales y los motivos artísticos que viajaron por la ruta"
+     ]
+    },
+    {
+     "title": "Imperios y control",
+     "points": [
+      "La dinastía Tang y el apogeo del comercio",
+      "La batalla del río Talas entre árabes y chinos",
+      "El Imperio mongol y la seguridad de las rutas",
+      "El sistema de postas mongol",
+      "Los impuestos, las aduanas y los salvoconductos"
+     ]
+    },
+    {
+     "title": "Viajeros",
+     "points": [
+      "El viaje de Marco Polo y su relato",
+      "Los viajes de Ibn Battuta",
+      "Los monjes peregrinos chinos Faxian y Xuanzang",
+      "Los enviados europeos a la corte mongola"
+     ]
+    },
+    {
+     "title": "Epidemias",
+     "points": [
+      "La propagación de la peste negra por las rutas comerciales"
+     ]
+    },
+    {
+     "title": "Decadencia y legado",
+     "points": [
+      "La caída del Imperio mongol y la fragmentación política",
+      "El cierre de las rutas terrestres y la búsqueda de vías marítimas",
+      "Las expediciones arqueológicas de comienzos del siglo XX",
+      "Los proyectos actuales de corredores comerciales entre Asia y Europa",
+      "La Ruta de la Seda como patrimonio cultural compartido"
+     ]
+    }
+   ],
+   "split": "eval"
+  },
+  {
+   "id": "energia_eolica",
+   "title": "La energía eólica",
+   "domain": "Energía",
+   "length_group": "8k",
+   "sections": [
+    {
+     "title": "El viento",
+     "points": [
+      "El origen del viento en las diferencias de presión atmosférica",
+      "Las brisas marinas y los vientos de montaña",
+      "La variación de la velocidad del viento con la altura",
+      "La medición del viento con anemómetros y torres meteorológicas",
+      "La distribución estadística de las velocidades del viento en un emplazamiento"
+     ]
+    },
+    {
+     "title": "De los molinos a las turbinas",
+     "points": [
+      "Los molinos de viento persas de eje vertical",
+      "Los molinos de torre europeos para moler grano",
+      "Los molinos holandeses y el drenaje de tierras",
+      "Las aerobombas multipala de las llanuras americanas",
+      "Los primeros aerogeneradores eléctricos de finales del siglo XIX",
+      "La crisis del petróleo y el impulso danés a la energía eólica"
+     ]
+    },
+    {
+     "title": "El aerogenerador",
+     "points": [
+      "La sustentación aerodinámica en las palas",
+      "El límite teórico de la energía extraíble del viento",
+      "Los materiales compuestos de las palas y su fabricación",
+      "El buje, el eje y la caja multiplicadora",
+      "El generador eléctrico y los diseños sin multiplicadora",
+      "La torre y la cimentación",
+      "El sistema de orientación de la góndola",
+      "El control del ángulo de las palas",
+      "La curva de potencia y las velocidades de arranque y de parada",
+      "Los sistemas de frenado y de seguridad",
+      "El aumento del tamaño de las turbinas en las últimas décadas",
+      "Los aerogeneradores de eje vertical y de pequeña potencia"
+     ]
+    },
+    {
+     "title": "El parque eólico",
+     "points": [
+      "La selección del emplazamiento y los estudios de viento",
+      "La disposición de las turbinas y el efecto de las estelas",
+      "La conexión a la red y las subestaciones",
+      "El mantenimiento y la vida útil de las máquinas"
+     ]
+    },
+    {
+     "title": "Eólica marina",
+     "points": [
+      "Las ventajas del viento en el mar",
+      "Las cimentaciones fijas en aguas poco profundas",
+      "Las plataformas flotantes para aguas profundas",
+      "La instalación con buques especializados",
+      "Los cables submarinos y la corrosión"
+     ]
+    },
+    {
+     "title": "Integración en la red",
+     "points": [
+      "La variabilidad del viento y la predicción de la producción",
+      "El almacenamiento de energía y el bombeo hidráulico",
+      "Las interconexiones entre regiones para compensar la variabilidad",
+      "El factor de capacidad y el coste de la electricidad eólica"
+     ]
+    },
+    {
+     "title": "Impacto ambiental y social",
+     "points": [
+      "El impacto sobre aves y murciélagos",
+      "El ruido y el efecto visual en el paisaje",
+      "El reciclaje de las palas al final de su vida útil",
+      "La aceptación social y los parques de propiedad comunitaria",
+      "El uso compartido del suelo con la agricultura y la ganadería",
+      "El balance energético y las emisiones evitadas"
+     ]
+    }
+   ],
+   "split": "eval"
+  },
+  {
+   "id": "oceanos",
+   "title": "Los océanos: corrientes, vida y explotación",
+   "domain": "Oceanografía",
+   "length_group": "12k",
+   "sections": [
+    {
+     "title": "Las cuencas oceánicas",
+     "points": [
+      "La distribución de los océanos y los mares en el planeta",
+      "La plataforma continental y el talud",
+      "Las llanuras abisales y las fosas oceánicas",
+      "Las dorsales y la expansión del fondo oceánico",
+      "Los montes submarinos y los atolones",
+      "Los sedimentos del fondo como archivo de la historia del clima"
+     ]
+    },
+    {
+     "title": "El agua de mar",
+     "points": [
+      "La salinidad y el origen de las sales",
+      "La temperatura y la estratificación en capas",
+      "La densidad del agua y la presión en profundidad",
+      "La penetración de la luz y el color del mar",
+      "El oxígeno y el dióxido de carbono disueltos",
+      "El hielo marino y su formación"
+     ]
+    },
+    {
+     "title": "Olas y mareas",
+     "points": [
+      "La formación de las olas por el viento",
+      "El oleaje de fondo y las rompientes",
+      "Las mareas y la atracción de la Luna y el Sol",
+      "Las mareas vivas y muertas",
+      "Los tsunamis y su propagación",
+      "Las corrientes de resaca en las playas"
+     ]
+    },
+    {
+     "title": "Corrientes",
+     "points": [
+      "Los grandes giros oceánicos impulsados por el viento",
+      "La corriente del Golfo y el clima de Europa",
+      "La corriente de Humboldt y la riqueza pesquera del Pacífico sur",
+      "Los afloramientos de aguas profundas ricas en nutrientes",
+      "La circulación termohalina global",
+      "El fenómeno de El Niño y sus efectos",
+      "Las corrientes ecuatoriales y las contracorrientes",
+      "La medición de corrientes con boyas y satélites",
+      "El transporte de calor del ecuador a los polos",
+      "Los remolinos oceánicos de mesoescala"
+     ]
+    },
+    {
+     "title": "La vida en el mar",
+     "points": [
+      "El fitoplancton como base de la cadena alimentaria",
+      "El zooplancton y el krill",
+      "Los arrecifes de coral y su biodiversidad",
+      "Los bosques de algas y las praderas marinas",
+      "Los peces pelágicos y sus cardúmenes",
+      "Los tiburones y las rayas",
+      "Las ballenas, los delfines y su comunicación",
+      "Las tortugas marinas y sus migraciones",
+      "Las aves marinas y sus colonias",
+      "La vida en la zona de penumbra y la migración vertical diaria",
+      "Los organismos de las grandes profundidades y la bioluminiscencia",
+      "Las fuentes hidrotermales y la quimiosíntesis",
+      "Los manglares y los estuarios como zonas de cría",
+      "La vida en los mares polares bajo el hielo"
+     ]
+    },
+    {
+     "title": "Exploración",
+     "points": [
+      "Las expediciones oceanográficas del siglo XIX",
+      "El sonar y la cartografía del fondo marino",
+      "Los batiscafos y los sumergibles tripulados",
+      "Los vehículos operados a distancia y los robots autónomos"
+     ]
+    },
+    {
+     "title": "Pesca",
+     "points": [
+      "Las artes de pesca tradicionales",
+      "La pesca industrial de arrastre y de cerco",
+      "La sobrepesca y el colapso de pesquerías",
+      "Las cuotas, las vedas y las áreas protegidas",
+      "La acuicultura marina"
+     ]
+    },
+    {
+     "title": "Recursos y transporte",
+     "points": [
+      "El petróleo y el gas extraídos del fondo marino",
+      "Los nódulos polimetálicos y la minería submarina",
+      "El transporte marítimo y las grandes rutas comerciales",
+      "Los cables submarinos de telecomunicaciones"
+     ]
+    },
+    {
+     "title": "Amenazas",
+     "points": [
+      "La contaminación por plásticos",
+      "Los vertidos de petróleo",
+      "El calentamiento del agua y el blanqueamiento de los corales",
+      "La acidificación del océano",
+      "La subida del nivel del mar",
+      "Las zonas muertas sin oxígeno",
+      "El ruido submarino y sus efectos sobre los cetáceos"
+     ]
+    }
+   ],
+   "split": "eval"
+  },
+  {
+   "id": "aviacion_comercial",
+   "title": "Historia de la aviación comercial",
+   "domain": "Historia de la técnica",
+   "length_group": "12k",
+   "sections": [
+    {
+     "title": "Los pioneros",
+     "points": [
+      "Los primeros vuelos con motor a comienzos del siglo XX",
+      "Los dirigibles y los primeros servicios de pasajeros",
+      "El impulso de la Primera Guerra Mundial a la construcción de aviones",
+      "El correo aéreo como primer negocio de la aviación",
+      "Los pilotos del correo y las rutas sobre desiertos y montañas"
+     ]
+    },
+    {
+     "title": "Las primeras aerolíneas",
+     "points": [
+      "La fundación de las primeras compañías aéreas europeas",
+      "Las aerolíneas pioneras de América Latina",
+      "Los aviones trimotores de los años veinte",
+      "Las condiciones del viaje: ruido, frío y turbulencias",
+      "Las primeras azafatas y el servicio a bordo",
+      "Los aeródromos de hierba y las primeras terminales"
+     ]
+    },
+    {
+     "title": "La edad de los hidroaviones",
+     "points": [
+      "Los grandes hidroaviones transoceánicos",
+      "Las escalas en islas para cruzar el Pacífico",
+      "El lujo de los vuelos de larga distancia en los años treinta"
+     ]
+    },
+    {
+     "title": "El avión moderno de hélice",
+     "points": [
+      "El avión metálico bimotor que hizo rentable el transporte de pasajeros",
+      "La cabina presurizada y el vuelo por encima del mal tiempo",
+      "Los cuatrimotores de posguerra y las rutas transatlánticas",
+      "El legado de la Segunda Guerra Mundial: pistas, radares y pilotos",
+      "Los motores de pistón de gran potencia y sus límites"
+     ]
+    },
+    {
+     "title": "La era del reactor",
+     "points": [
+      "El motor de reacción y sus inventores",
+      "El primer avión de pasajeros a reacción y sus accidentes por fatiga del metal",
+      "Los reactores de los años sesenta y la reducción del tiempo de viaje",
+      "El motor turbofán y el ahorro de combustible",
+      "El avión de fuselaje ancho y el transporte de masas",
+      "El transporte supersónico de pasajeros y su fracaso comercial",
+      "Los birreactores de largo alcance y el fin de los cuatrimotores",
+      "Los mandos electrónicos y la cabina de cristal",
+      "Los materiales compuestos en los aviones recientes",
+      "Los aviones regionales y los turbohélices"
+     ]
+    },
+    {
+     "title": "Navegación y control",
+     "points": [
+      "La navegación por estima y por radiobalizas",
+      "El radar y el nacimiento del control del tráfico aéreo",
+      "Las aerovías y la separación entre aviones",
+      "El aterrizaje por instrumentos con poca visibilidad",
+      "La navegación por satélite",
+      "El piloto automático y la gestión del vuelo",
+      "La comunicación entre pilotos y controladores y el inglés aeronáutico"
+     ]
+    },
+    {
+     "title": "Seguridad",
+     "points": [
+      "La investigación de accidentes y las cajas negras",
+      "Las listas de comprobación y la coordinación de la tripulación",
+      "La certificación de aviones y el mantenimiento programado",
+      "Los sistemas de alerta de proximidad al terreno y de colisión",
+      "La meteorología aeronáutica: tormentas, hielo y cizalladura",
+      "Los secuestros aéreos y los controles de seguridad en los aeropuertos",
+      "La mejora histórica de las tasas de accidentes"
+     ]
+    },
+    {
+     "title": "Aeropuertos",
+     "points": [
+      "La evolución de las pistas y de las terminales",
+      "Las pasarelas de embarque y el manejo de equipajes",
+      "Los grandes aeropuertos de conexión",
+      "El ruido de los aviones y los conflictos con los vecinos",
+      "Los servicios de tierra: combustible, catering y remolque"
+     ]
+    },
+    {
+     "title": "El negocio",
+     "points": [
+      "La regulación estatal de rutas y tarifas",
+      "La desregulación del transporte aéreo",
+      "Las aerolíneas de bajo coste",
+      "Las alianzas entre compañías y los códigos compartidos",
+      "Los sistemas de reservas y la gestión de precios",
+      "La carga aérea y el comercio electrónico",
+      "Las crisis del sector: petróleo, atentados y pandemias",
+      "Los programas de viajeros frecuentes"
+     ]
+    },
+    {
+     "title": "Sociedad y medio ambiente",
+     "points": [
+      "El turismo de masas y la democratización del viaje aéreo",
+      "Las emisiones de la aviación y el cambio climático",
+      "Los combustibles sostenibles y los aviones eléctricos o de hidrógeno",
+      "Las estelas de condensación y su efecto sobre el clima",
+      "La formación de pilotos y la escasez de tripulaciones"
+     ]
+    }
+   ],
+   "split": "eval"
+  },
+  {
+   "id": "nutricion_humana",
+   "title": "La alimentación humana: nutrientes, digestión y dieta",
+   "domain": "Nutrición",
+   "length_group": "12k",
+   "sections": [
+    {
+     "title": "La energía de los alimentos",
+     "points": [
+      "La caloría como unidad de energía de los alimentos",
+      "El metabolismo basal y el gasto por actividad física",
+      "El equilibrio entre la energía ingerida y la gastada",
+      "Las reservas de energía del cuerpo: glucógeno y grasa"
+     ]
+    },
+    {
+     "title": "Hidratos de carbono",
+     "points": [
+      "Los azúcares simples y los almidones",
+      "La glucosa en la sangre y el papel de la insulina",
+      "La fibra alimentaria y sus efectos",
+      "Los cereales integrales frente a los refinados",
+      "El índice glucémico de los alimentos",
+      "El consumo de azúcares añadidos y las bebidas azucaradas"
+     ]
+    },
+    {
+     "title": "Grasas",
+     "points": [
+      "Los ácidos grasos saturados e insaturados",
+      "Los ácidos grasos esenciales omega tres y omega seis",
+      "El colesterol y las lipoproteínas",
+      "Las grasas trans de origen industrial",
+      "El aceite de oliva y otros aceites vegetales",
+      "La función de la grasa en la absorción de vitaminas"
+     ]
+    },
+    {
+     "title": "Proteínas",
+     "points": [
+      "Los aminoácidos esenciales",
+      "Las proteínas de origen animal y vegetal",
+      "La combinación de legumbres y cereales",
+      "Las necesidades de proteínas según la edad y la actividad",
+      "El recambio de las proteínas del cuerpo"
+     ]
+    },
+    {
+     "title": "Vitaminas y minerales",
+     "points": [
+      "Las vitaminas hidrosolubles y liposolubles",
+      "La vitamina C y la historia del escorbuto",
+      "La vitamina D, el sol y los huesos",
+      "La vitamina A y la visión",
+      "Las vitaminas del grupo B y el beriberi",
+      "El hierro y la anemia",
+      "El calcio y la salud ósea",
+      "El yodo y el bocio",
+      "El sodio, el potasio y la presión arterial",
+      "El ácido fólico en el embarazo"
+     ]
+    },
+    {
+     "title": "El agua",
+     "points": [
+      "Las funciones del agua en el organismo",
+      "La sed y la regulación del equilibrio hídrico",
+      "La deshidratación y sus síntomas"
+     ]
+    },
+    {
+     "title": "La digestión",
+     "points": [
+      "La masticación y la saliva",
+      "El estómago y el jugo gástrico",
+      "El hígado, la bilis y el páncreas",
+      "La absorción en el intestino delgado",
+      "El intestino grueso y la formación de las heces",
+      "La microbiota intestinal",
+      "Las hormonas del hambre y de la saciedad",
+      "Las intolerancias a la lactosa y al gluten",
+      "Las alergias alimentarias"
+     ]
+    },
+    {
+     "title": "Dietas y patrones alimentarios",
+     "points": [
+      "La dieta mediterránea",
+      "Las dietas tradicionales basadas en maíz, arroz o tubérculos",
+      "Las dietas vegetarianas y veganas",
+      "Los alimentos ultraprocesados",
+      "Las guías alimentarias y el plato saludable",
+      "Las dietas de moda y sus riesgos"
+     ]
+    },
+    {
+     "title": "La alimentación en las etapas de la vida",
+     "points": [
+      "La lactancia materna",
+      "La alimentación complementaria del lactante",
+      "La alimentación en la infancia y la adolescencia",
+      "La nutrición en el embarazo",
+      "La alimentación de las personas mayores",
+      "La nutrición de los deportistas"
+     ]
+    },
+    {
+     "title": "Malnutrición",
+     "points": [
+      "La desnutrición infantil y el retraso del crecimiento",
+      "Las hambrunas y sus causas",
+      "La obesidad como problema de salud pública",
+      "La doble carga de malnutrición en los países en desarrollo",
+      "El enriquecimiento de alimentos con vitaminas y minerales"
+     ]
+    },
+    {
+     "title": "Conservación y seguridad de los alimentos",
+     "points": [
+      "La refrigeración y la congelación",
+      "La salazón, el ahumado y el secado",
+      "La pasteurización y las conservas",
+      "Las intoxicaciones alimentarias y la higiene en la cocina",
+      "El etiquetado nutricional",
+      "Los aditivos alimentarios"
+     ]
+    }
+   ],
+   "split": "eval"
+  },
+  {
+   "id": "migraciones_animales",
+   "title": "Las grandes migraciones animales",
+   "domain": "Ecología",
+   "length_group": "12k",
+   "sections": [
+    {
+     "title": "Por qué migran los animales",
+     "points": [
+      "La migración como respuesta a los cambios estacionales de alimento",
+      "La búsqueda de lugares seguros para reproducirse",
+      "El coste energético y los riesgos del viaje",
+      "La diferencia entre migración, dispersión y nomadismo",
+      "El origen evolutivo del comportamiento migratorio"
+     ]
+    },
+    {
+     "title": "Orientación",
+     "points": [
+      "La orientación por el Sol y el reloj interno",
+      "La orientación por las estrellas en las aves nocturnas",
+      "El sentido magnético y el campo de la Tierra",
+      "El olfato en el regreso de los salmones a su río",
+      "Los puntos de referencia del paisaje",
+      "El aprendizaje de las rutas y la herencia genética",
+      "Los experimentos de desplazamiento con aves anilladas"
+     ]
+    },
+    {
+     "title": "Aves",
+     "points": [
+      "Las rutas migratorias entre continentes",
+      "La golondrina y sus viajes entre Europa y África",
+      "El charrán ártico y el viaje de polo a polo",
+      "Los vuelos sin escalas de las agujas colipintas sobre el océano",
+      "Las cigüeñas y el aprovechamiento de las corrientes térmicas",
+      "La formación en uve de los gansos",
+      "La acumulación de grasa antes de partir",
+      "Los humedales como lugares de descanso y alimentación",
+      "Los colibríes migratorios y el cruce del golfo de México",
+      "Las rapaces y los estrechos donde se concentran",
+      "La migración nocturna y los peligros de la luz artificial",
+      "El anillamiento científico de aves",
+      "El cruce de las aves sobre el Himalaya"
+     ]
+    },
+    {
+     "title": "Mamíferos terrestres",
+     "points": [
+      "Los ñus del Serengueti y el cruce de los ríos",
+      "Los caribúes de la tundra",
+      "Los murciélagos migratorios",
+      "Los elefantes y sus desplazamientos en busca de agua",
+      "Los bisontes y las antiguas migraciones de las praderas",
+      "Las vallas y carreteras que cortan las rutas terrestres"
+     ]
+    },
+    {
+     "title": "En el mar",
+     "points": [
+      "Las ballenas jorobadas entre aguas polares y tropicales",
+      "La ballena gris y su ruta costera",
+      "Las tortugas marinas y el regreso a la playa natal",
+      "Los atunes y sus travesías oceánicas",
+      "Las anguilas y el mar de los Sargazos",
+      "Los salmones y la subida de los ríos",
+      "Los tiburones ballena y las concentraciones de plancton",
+      "Los elefantes marinos y sus largas inmersiones",
+      "La migración vertical diaria del plancton",
+      "Las sardinas y los depredadores que las siguen",
+      "Las presas que impiden la subida de los peces"
+     ]
+    },
+    {
+     "title": "Insectos",
+     "points": [
+      "La mariposa monarca y los bosques de México",
+      "El relevo de generaciones en la migración de las monarcas",
+      "Las langostas del desierto y las plagas",
+      "Las libélulas que cruzan el océano Índico",
+      "Las mariposas que cruzan el Sahara"
+     ]
+    },
+    {
+     "title": "Anfibios, reptiles y crustáceos",
+     "points": [
+      "Los sapos y los cruces de carreteras en primavera",
+      "Los cangrejos rojos de la isla de Navidad",
+      "Las serpientes que regresan a sus refugios de invierno"
+     ]
+    },
+    {
+     "title": "Estudio",
+     "points": [
+      "Los radares y el seguimiento de bandadas",
+      "Los transmisores por satélite",
+      "Los geolocalizadores diminutos para aves pequeñas",
+      "Los isótopos estables en plumas y tejidos",
+      "La ciencia ciudadana y los censos de aves"
+     ]
+    },
+    {
+     "title": "Amenazas y conservación",
+     "points": [
+      "La destrucción de los lugares de parada",
+      "La caza y la captura ilegal durante la migración",
+      "Los tendidos eléctricos, los edificios y los aerogeneradores",
+      "El cambio climático y el desajuste con la disponibilidad de alimento",
+      "Los acuerdos internacionales para proteger especies migratorias",
+      "Los corredores ecológicos y los pasos de fauna",
+      "La contaminación y los plásticos en las rutas marinas",
+      "El valor cultural y turístico de las migraciones"
+     ]
+    }
+   ],
+   "split": "eval"
+  },
+  {
+   "id": "arquitectura_gotica",
+   "title": "La arquitectura gótica y la construcción de las catedrales",
+   "domain": "Arquitectura",
+   "length_group": "12k",
+   "sections": [
+    {
+     "title": "El contexto",
+     "points": [
+      "El crecimiento de las ciudades europeas en los siglos XII y XIII",
+      "El papel de los obispos y de los cabildos",
+      "La abadía de Saint-Denis y el abad Suger",
+      "La teología de la luz",
+      "Las diferencias entre el románico y el gótico"
+     ]
+    },
+    {
+     "title": "Estructura",
+     "points": [
+      "El arco apuntado y sus ventajas",
+      "La bóveda de crucería y sus nervios",
+      "Los pilares fasciculados",
+      "Los arbotantes y la transmisión de los empujes",
+      "Los contrafuertes y los pináculos",
+      "La reducción del muro y la apertura de grandes ventanales",
+      "La búsqueda de altura y el derrumbe de la bóveda de Beauvais",
+      "Las cimentaciones y los asentamientos del terreno",
+      "Las cubiertas de madera sobre las bóvedas",
+      "Las torres, las agujas y los campanarios",
+      "Las bóvedas de abanico y estrelladas del gótico tardío"
+     ]
+    },
+    {
+     "title": "La planta y los espacios",
+     "points": [
+      "La planta de cruz latina con naves y crucero",
+      "La girola y las capillas radiales",
+      "El coro y el lugar del clero",
+      "El triforio y el claristorio",
+      "La fachada occidental con sus portadas",
+      "El claustro y las dependencias anejas"
+     ]
+    },
+    {
+     "title": "Luz y vidrieras",
+     "points": [
+      "La fabricación del vidrio de color",
+      "El emplomado y el montaje de una vidriera",
+      "Los rosetones",
+      "Los programas narrativos de las vidrieras",
+      "Las vidrieras de Chartres",
+      "La Sainte-Chapelle como caja de vidrio"
+     ]
+    },
+    {
+     "title": "Escultura y ornamento",
+     "points": [
+      "Las portadas esculpidas y el Juicio Final",
+      "Las estatuas columna y la evolución hacia el naturalismo",
+      "Las gárgolas y su función de desagüe",
+      "La policromía original de las esculturas",
+      "Los retablos y las sillerías de coro",
+      "Los laberintos trazados en el suelo"
+     ]
+    },
+    {
+     "title": "La obra",
+     "points": [
+      "Los maestros de obras y su formación",
+      "Las logias de canteros y las marcas de cantería",
+      "Las canteras y el transporte de la piedra",
+      "Los andamios, las cimbras y las grúas de rueda",
+      "Los trazados a tamaño real y las plantillas",
+      "Los carpinteros, herreros y vidrieros",
+      "Las herramientas del cantero",
+      "La duración de las obras a lo largo de generaciones",
+      "Los accidentes y las interrupciones de las obras",
+      "Los cuadernos de dibujos de los maestros medievales"
+     ]
+    },
+    {
+     "title": "Financiación",
+     "points": [
+      "Las rentas del cabildo y los donativos de los fieles",
+      "Las indulgencias y las reliquias como fuente de ingresos",
+      "Los gremios y las familias donantes",
+      "Los conflictos entre los ciudadanos y el clero por el coste de las obras"
+     ]
+    },
+    {
+     "title": "Grandes ejemplos",
+     "points": [
+      "Notre-Dame de París",
+      "La catedral de Chartres",
+      "Las catedrales de Reims y Amiens",
+      "La catedral de Colonia y su larga construcción",
+      "El gótico inglés y la catedral de Salisbury",
+      "Las catedrales de Burgos, León y Toledo",
+      "El gótico mediterráneo y las iglesias de nave ancha",
+      "El gótico de ladrillo del norte de Europa",
+      "La catedral de Milán"
+     ]
+    },
+    {
+     "title": "Variantes regionales y evolución",
+     "points": [
+      "El gótico radiante",
+      "El gótico flamígero",
+      "El gótico perpendicular inglés",
+      "La arquitectura civil gótica: lonjas, ayuntamientos y palacios"
+     ]
+    },
+    {
+     "title": "Pervivencia",
+     "points": [
+      "El desprecio del gótico en el Renacimiento",
+      "La revalorización romántica del gótico",
+      "Las restauraciones del siglo XIX",
+      "El neogótico en iglesias y edificios públicos",
+      "Los incendios y la restauración contemporánea de catedrales",
+      "El estudio actual de las estructuras góticas con modelos de cálculo"
+     ]
+    }
+   ],
+   "split": "dev"
+  }
+ ]
+}

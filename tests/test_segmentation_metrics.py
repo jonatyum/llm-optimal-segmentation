@@ -166,3 +166,40 @@ class TestBoundariesFromResult:
         b = boundaries_from_result(result)
         total_sents = 3 + 2
         assert len(b) == total_sents - 1
+
+
+from src.segmentation.segmentation_metrics import boundaries_from_cuts, cut_agreement
+
+
+def test_boundaries_from_cuts_marks_each_cut():
+    assert boundaries_from_cuts([3, 6], 9) == REF_3X3
+
+
+def test_boundaries_from_cuts_rejects_out_of_range():
+    with pytest.raises(ValueError):
+        boundaries_from_cuts([9], 9)
+
+
+def test_cut_agreement_exact_and_with_tolerance():
+    exact = cut_agreement([3, 7], [3, 6], tolerance=0)
+    assert exact["precision"] == 0.5 and exact["recall"] == 0.5 and exact["f1"] == 0.5
+    tolerant = cut_agreement([3, 7], [3, 6], tolerance=1)
+    assert tolerant["f1"] == 1.0
+
+
+def test_cut_agreement_without_cuts_has_no_precision():
+    result = cut_agreement([], [3])
+    assert result["precision"] is None and result["recall"] == 0.0 and result["f1"] is None
+
+
+@pytest.mark.parametrize("cuts", [[1, 4, 6], [2, 7], [5], [1, 2, 3, 4, 5, 6, 7]])
+def test_boundaries_from_result_have_one_entry_per_gap(cuts):
+    from src.segmentation.dp import build_segments
+    from src.segmentation.models import SegmentationResult
+    from src.segmentation.preprocess import prepare_from_arrays
+    prepared = prepare_from_arrays([5] * 8, sentences=[f"s{i}" for i in range(8)])
+    segments = build_segments(prepared, cuts + [8] if cuts[-1] != 8 else cuts)
+    result = SegmentationResult(segments=segments, total_cost=0.0, num_segments=len(segments))
+    boundaries = boundaries_from_result(result)
+    assert len(boundaries) == 7
+    assert boundaries == boundaries_from_cuts([c for c in cuts if c < 8], 8)

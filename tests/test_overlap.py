@@ -1,5 +1,8 @@
 import pytest
-from src.segmentation.overlap import segment_dp_overlap, OverlapSegmentationResult
+from src.segmentation.cost import QuadraticCost
+from src.segmentation.dp import segment_dp
+from src.segmentation.overlap import overlap_adjustment, segment_dp_overlap, OverlapSegmentationResult
+from src.segmentation.preprocess import prepare
 
 
 TEXT = (
@@ -70,3 +73,19 @@ def test_overlap_produces_nonzero_tokens_at_coherent_boundaries():
     assert result.total_overlap_tokens > 0, (
         "Expected nonzero overlap when overlap_mu is low and text has coherent boundaries"
     )
+
+def test_without_overlap_matches_the_one_dimensional_dp():
+    prepared = prepare(TEXT)
+    overlap_result = segment_dp_overlap(TEXT, lmin=10, lmax=100, coherence_lambda=0.5, fixed_cost=2000.0,
+                                        max_overlap=0, prepared=prepared)
+    dp_result = segment_dp(TEXT, lmin=10, lmax=100, prepared=prepared,
+                           cost_model=QuadraticCost(coherence_lambda=0.5, fixed_cost=2000.0))
+    assert [(s.start, s.end) for s in overlap_result.segments] == [(s.start, s.end) for s in dp_result.segments]
+    assert overlap_result.total_cost == pytest.approx(dp_result.total_cost)
+
+
+def test_overlap_adjustment_rewards_overlap_at_similar_boundaries():
+    sims = [0.9]
+    assert overlap_adjustment(10, sims, 1, coherence_lambda=0.5, overlap_mu=0.0) == pytest.approx(-0.45)
+    assert overlap_adjustment(10, sims, 1, coherence_lambda=0.5, overlap_mu=0.03) == pytest.approx(-0.15)
+    assert overlap_adjustment(0, sims, 1, coherence_lambda=0.5, overlap_mu=0.03) == 0.0

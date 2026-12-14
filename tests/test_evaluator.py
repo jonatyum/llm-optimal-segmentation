@@ -54,7 +54,7 @@ def test_evaluate_segmentation_tokens_are_positive():
 
 def test_evaluate_segmentation_coherence_in_range():
     report = evaluate_segmentation(SEGMENTS, method="dp")
-    assert 0.0 <= report.avg_response_coherence <= 1.0
+    assert 0.0 <= report.avg_prompt_response_similarity <= 1.0
 
 
 def test_segment_evaluations_length():
@@ -82,11 +82,11 @@ def test_compare_evaluations_has_required_keys():
     required_keys = [
         "latency_reduction_pct",
         "token_reduction_pct",
-        "coherence_improvement",
+        "prompt_response_similarity_difference",
         "dp_total_latency_ms",
         "baseline_total_latency_ms",
-        "dp_avg_coherence",
-        "baseline_avg_coherence",
+        "dp_avg_prompt_response_similarity",
+        "baseline_avg_prompt_response_similarity",
     ]
     for key in required_keys:
         assert key in comparison

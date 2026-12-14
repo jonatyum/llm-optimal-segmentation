@@ -12,6 +12,10 @@ from src.segmentation import (
     compare_full_cost,
     generate_full_report,
     FullReport,
+    QuadraticCost,
+    cost_from_spans,
+    prepare,
+    spans_from_result,
 )
 
 TEXT = (
@@ -28,12 +32,14 @@ TEXT = (
 
 
 def test_full_pipeline_dp_vs_baseline():
-    # fixed_cost bajo para que el término cuadrático domine la comparación
-    dp_result = segment_dp(TEXT, lmin=10, lmax=80, fixed_cost=0.0)
-    base_result = segment_baseline(TEXT, lmax=80)
-    report = compare(dp_result, base_result)
-    assert report.dp.total_cost < report.baseline.total_cost
-    assert report.cost_reduction_pct > 0
+    prepared = prepare(TEXT)
+    cost_model = QuadraticCost(coherence_lambda=0.5, fixed_cost=0.0)
+    dp_result = segment_dp(TEXT, lmin=0, lmax=80, cost_model=cost_model, prepared=prepared)
+    base_result = segment_baseline(TEXT, lmax=80, prepared=prepared)
+    dp_cost = cost_from_spans(prepared, spans_from_result(dp_result), cost_model)
+    base_cost = cost_from_spans(prepared, spans_from_result(base_result), cost_model)
+    assert dp_cost == pytest.approx(dp_result.total_cost)
+    assert dp_cost <= base_cost
 
 
 def test_full_pipeline_dp_vs_baseline_fair_cost():
@@ -62,10 +68,14 @@ def test_recompute_full_cost_is_consistent():
     assert ratio < 0.01  # tolerancia del 1%
 
 
-def test_full_pipeline_dp_vs_sliding_window():
-    dp_result = segment_dp(TEXT, lmin=10, lmax=80)
-    sw_result = segment_sliding_window(TEXT, lmax=80, overlap=20)
-    assert dp_result.total_cost < sw_result.total_cost
+def test_full_pipeline_sliding_window_same_cost_function():
+    prepared = prepare(TEXT)
+    cost_model = QuadraticCost(coherence_lambda=0.5, fixed_cost=500.0)
+    sw_result = segment_sliding_window(TEXT, lmax=80, overlap=20, prepared=prepared)
+    spans = spans_from_result(sw_result)
+    assert sum(prepared.span_tokens(start, end) for start, end in spans) >= prepared.total_tokens
+    assert spans[0][0] == 0 and spans[-1][1] == prepared.num_sentences
+    assert cost_from_spans(prepared, spans, cost_model) > 0
 
 
 def test_full_pipeline_dp2d_optimal_k():
@@ -92,18 +102,30 @@ def test_full_report_without_llm():
     assert report.dp_2d_metrics["optimal_k"] > 0
 
 
-def test_full_report_dp_beats_baseline():
+def test_full_report_evaluates_every_method_with_the_same_cost_function():
+    lam, cf = 0.5, 500.0
+    report = generate_full_report(TEXT, lmin=10, lmax=80, coherence_lambda=lam, fixed_cost=cf,
+                                  run_llm_evaluation=False)
+    prepared = prepare(TEXT)
+    cost_model = QuadraticCost(coherence_lambda=lam, fixed_cost=cf)
+    dp_result = segment_dp(TEXT, lmin=10, lmax=80, cost_model=cost_model, prepared=prepared)
+    sw_result = segment_sliding_window(TEXT, lmax=80, prepared=prepared)
+    assert report.dp_metrics["total_cost"] == pytest.approx(dp_result.total_cost)
+    assert report.sliding_window_metrics["total_cost"] == pytest.approx(
+        cost_from_spans(prepared, spans_from_result(sw_result), cost_model)
+    )
+
+
+def test_full_report_reductions_follow_from_reported_costs():
     report = generate_full_report(TEXT, lmin=10, lmax=80, run_llm_evaluation=False)
     dp_cost = report.dp_metrics["total_cost"]
-    base_cost = report.baseline_metrics["total_cost"]
-    sw_cost = report.sliding_window_metrics["total_cost"]
-    # el DP debe superar al menos uno de los dos métodos
-    assert dp_cost < base_cost or dp_cost < sw_cost
-
-
-def test_full_report_dp_beats_sliding_window():
-    report = generate_full_report(TEXT, lmin=10, lmax=80, run_llm_evaluation=False)
-    assert report.dp_vs_sliding_window["cost_reduction_pct"] > 0
+    for other, comparison in (
+        (report.baseline_metrics, report.dp_vs_baseline),
+        (report.sliding_window_metrics, report.dp_vs_sliding_window),
+        (report.texttiling_metrics, report.dp_vs_texttiling),
+    ):
+        expected = (other["total_cost"] - dp_cost) / other["total_cost"] * 100
+        assert comparison["cost_reduction_pct"] == pytest.approx(expected, abs=0.01)
 
 
 def test_all_methods_produce_valid_segments():

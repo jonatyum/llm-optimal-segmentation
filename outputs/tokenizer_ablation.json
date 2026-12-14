@@ -1,0 +1,1010 @@
+{
+  "created_at": "2026-11-21T07:11:26.924951+00:00",
+  "git_commit": "2e4a1373bc5694d3cb7e899cfdcc9424e2407f9e",
+  "git_uncommitted_changes": true,
+  "parameters": {
+    "tokenizer": "gemma2:2b",
+    "alternative_tokenizer": "gpt-4o",
+    "lmax": [
+      1000,
+      2000,
+      3000
+    ],
+    "lmin": 20,
+    "coherence_weight_ms": 100.0,
+    "note": "el modelo de costo está calibrado en tokens de Gemma; con el tokenizador alternativo solo se comparan llamadas y cortes, no latencia"
+  },
+  "corpus_sha256": "1ee4626d6f37e932efe9c02dda10071113679c51778196a73aa123023a70119e",
+  "summary": {
+    "token_ratio": 1.0406329098618259,
+    "1000": {
+      "dp_calibrated": {
+        "num_calls": 9.333333333333334,
+        "num_calls_alternative": 9.666666666666666,
+        "pk": 0.43683170889038136,
+        "pk_alternative": 0.4183867117651085,
+        "documents_with_same_cuts": 0
+      },
+      "dp_no_coherence": {
+        "num_calls": 9.333333333333334,
+        "num_calls_alternative": 9.666666666666666,
+        "pk": 0.4615353616348595,
+        "pk_alternative": 0.4897368504219666,
+        "documents_with_same_cuts": 2
+      },
+      "baseline": {
+        "num_calls": 9.333333333333334,
+        "num_calls_alternative": 9.666666666666666,
+        "pk": 0.4544628651171841,
+        "pk_alternative": 0.4542750090570455,
+        "documents_with_same_cuts": 0
+      },
+      "coherence_gain": 0.024703652744478107,
+      "coherence_gain_alternative": 0.07135013865685808
+    },
+    "2000": {
+      "dp_calibrated": {
+        "num_calls": 4.833333333333333,
+        "num_calls_alternative": 5.083333333333333,
+        "pk": 0.4392178258422362,
+        "pk_alternative": 0.45396881111655657,
+        "documents_with_same_cuts": 4
+      },
+      "dp_no_coherence": {
+        "num_calls": 4.833333333333333,
+        "num_calls_alternative": 5.083333333333333,
+        "pk": 0.47763317203139755,
+        "pk_alternative": 0.5135919399827786,
+        "documents_with_same_cuts": 4
+      },
+      "baseline": {
+        "num_calls": 4.833333333333333,
+        "num_calls_alternative": 5.083333333333333,
+        "pk": 0.43616940832522133,
+        "pk_alternative": 0.4468866974811371,
+        "documents_with_same_cuts": 0
+      },
+      "coherence_gain": 0.03841534618916142,
+      "coherence_gain_alternative": 0.05962312886622203
+    },
+    "3000": {
+      "dp_calibrated": {
+        "num_calls": 3.25,
+        "num_calls_alternative": 3.4166666666666665,
+        "pk": 0.4532721622315847,
+        "pk_alternative": 0.45076830950510227,
+        "documents_with_same_cuts": 8
+      },
+      "dp_no_coherence": {
+        "num_calls": 3.25,
+        "num_calls_alternative": 3.4166666666666665,
+        "pk": 0.48178220576733805,
+        "pk_alternative": 0.47891091228083704,
+        "documents_with_same_cuts": 6
+      },
+      "baseline": {
+        "num_calls": 3.25,
+        "num_calls_alternative": 3.4166666666666665,
+        "pk": 0.46034182959147746,
+        "pk_alternative": 0.46909385289949557,
+        "documents_with_same_cuts": 1
+      },
+      "coherence_gain": 0.028510043535753385,
+      "coherence_gain_alternative": 0.02814260277573473
+    }
+  },
+  "documents": [
+    {
+      "id": "quinua_altiplano",
+      "tokens": 5165,
+      "tokens_alternative": 5398,
+      "by_lmax": {
+        "1000": {
+          "dp_calibrated": {
+            "num_calls": 6,
+            "num_calls_alternative": 6,
+            "pk": 0.3262411347517731,
+            "pk_alternative": 0.3262411347517731,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 6,
+            "num_calls_alternative": 6,
+            "pk": 0.48226950354609927,
+            "pk_alternative": 0.49645390070921985,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 6,
+            "num_calls_alternative": 6,
+            "pk": 0.5815602836879432,
+            "pk_alternative": 0.45390070921985815,
+            "same_cuts": false
+          }
+        },
+        "2000": {
+          "dp_calibrated": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.2624113475177305,
+            "pk_alternative": 0.2624113475177305,
+            "same_cuts": true
+          },
+          "dp_no_coherence": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.40425531914893614,
+            "pk_alternative": 0.40425531914893614,
+            "same_cuts": true
+          },
+          "baseline": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.40425531914893614,
+            "pk_alternative": 0.3049645390070922,
+            "same_cuts": false
+          }
+        },
+        "3000": {
+          "dp_calibrated": {
+            "num_calls": 2,
+            "num_calls_alternative": 2,
+            "pk": 0.5390070921985816,
+            "pk_alternative": 0.5390070921985816,
+            "same_cuts": true
+          },
+          "dp_no_coherence": {
+            "num_calls": 2,
+            "num_calls_alternative": 2,
+            "pk": 0.5390070921985816,
+            "pk_alternative": 0.5390070921985816,
+            "same_cuts": true
+          },
+          "baseline": {
+            "num_calls": 2,
+            "num_calls_alternative": 2,
+            "pk": 0.5390070921985816,
+            "pk_alternative": 0.5390070921985816,
+            "same_cuts": false
+          }
+        }
+      }
+    },
+    {
+      "id": "faros_maritimos",
+      "tokens": 5906,
+      "tokens_alternative": 6107,
+      "by_lmax": {
+        "1000": {
+          "dp_calibrated": {
+            "num_calls": 6,
+            "num_calls_alternative": 7,
+            "pk": 0.30120481927710846,
+            "pk_alternative": 0.2469879518072289,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 6,
+            "num_calls_alternative": 7,
+            "pk": 0.3132530120481928,
+            "pk_alternative": 0.4397590361445783,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 6,
+            "num_calls_alternative": 7,
+            "pk": 0.3373493975903614,
+            "pk_alternative": 0.4819277108433735,
+            "same_cuts": false
+          }
+        },
+        "2000": {
+          "dp_calibrated": {
+            "num_calls": 3,
+            "num_calls_alternative": 4,
+            "pk": 0.35542168674698793,
+            "pk_alternative": 0.6144578313253012,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 3,
+            "num_calls_alternative": 4,
+            "pk": 0.3674698795180723,
+            "pk_alternative": 0.6746987951807228,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 3,
+            "num_calls_alternative": 4,
+            "pk": 0.3795180722891566,
+            "pk_alternative": 0.43373493975903615,
+            "same_cuts": false
+          }
+        },
+        "3000": {
+          "dp_calibrated": {
+            "num_calls": 2,
+            "num_calls_alternative": 3,
+            "pk": 0.4819277108433735,
+            "pk_alternative": 0.41566265060240964,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 2,
+            "num_calls_alternative": 3,
+            "pk": 0.4939759036144578,
+            "pk_alternative": 0.3674698795180723,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 2,
+            "num_calls_alternative": 3,
+            "pk": 0.4819277108433735,
+            "pk_alternative": 0.5421686746987951,
+            "same_cuts": false
+          }
+        }
+      }
+    },
+    {
+      "id": "agua_urbana",
+      "tokens": 5381,
+      "tokens_alternative": 5573,
+      "by_lmax": {
+        "1000": {
+          "dp_calibrated": {
+            "num_calls": 6,
+            "num_calls_alternative": 6,
+            "pk": 0.3333333333333333,
+            "pk_alternative": 0.3466666666666667,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 6,
+            "num_calls_alternative": 6,
+            "pk": 0.3466666666666667,
+            "pk_alternative": 0.36,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 6,
+            "num_calls_alternative": 6,
+            "pk": 0.52,
+            "pk_alternative": 0.49333333333333335,
+            "same_cuts": false
+          }
+        },
+        "2000": {
+          "dp_calibrated": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.49333333333333335,
+            "pk_alternative": 0.49333333333333335,
+            "same_cuts": true
+          },
+          "dp_no_coherence": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.5066666666666667,
+            "pk_alternative": 0.5066666666666667,
+            "same_cuts": true
+          },
+          "baseline": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.5066666666666667,
+            "pk_alternative": 0.56,
+            "same_cuts": false
+          }
+        },
+        "3000": {
+          "dp_calibrated": {
+            "num_calls": 2,
+            "num_calls_alternative": 2,
+            "pk": 0.4266666666666667,
+            "pk_alternative": 0.4266666666666667,
+            "same_cuts": true
+          },
+          "dp_no_coherence": {
+            "num_calls": 2,
+            "num_calls_alternative": 2,
+            "pk": 0.4,
+            "pk_alternative": 0.4,
+            "same_cuts": true
+          },
+          "baseline": {
+            "num_calls": 2,
+            "num_calls_alternative": 2,
+            "pk": 0.4,
+            "pk_alternative": 0.4,
+            "same_cuts": false
+          }
+        }
+      }
+    },
+    {
+      "id": "imprenta_libro",
+      "tokens": 5383,
+      "tokens_alternative": 5482,
+      "by_lmax": {
+        "1000": {
+          "dp_calibrated": {
+            "num_calls": 6,
+            "num_calls_alternative": 6,
+            "pk": 0.6258503401360545,
+            "pk_alternative": 0.4489795918367347,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 6,
+            "num_calls_alternative": 6,
+            "pk": 0.6394557823129252,
+            "pk_alternative": 0.6122448979591837,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 6,
+            "num_calls_alternative": 6,
+            "pk": 0.24489795918367346,
+            "pk_alternative": 0.2857142857142857,
+            "same_cuts": false
+          }
+        },
+        "2000": {
+          "dp_calibrated": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.46938775510204084,
+            "pk_alternative": 0.46938775510204084,
+            "same_cuts": true
+          },
+          "dp_no_coherence": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.564625850340136,
+            "pk_alternative": 0.564625850340136,
+            "same_cuts": true
+          },
+          "baseline": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.3333333333333333,
+            "pk_alternative": 0.3877551020408163,
+            "same_cuts": false
+          }
+        },
+        "3000": {
+          "dp_calibrated": {
+            "num_calls": 2,
+            "num_calls_alternative": 2,
+            "pk": 0.46258503401360546,
+            "pk_alternative": 0.46258503401360546,
+            "same_cuts": true
+          },
+          "dp_no_coherence": {
+            "num_calls": 2,
+            "num_calls_alternative": 2,
+            "pk": 0.47619047619047616,
+            "pk_alternative": 0.47619047619047616,
+            "same_cuts": true
+          },
+          "baseline": {
+            "num_calls": 2,
+            "num_calls_alternative": 2,
+            "pk": 0.38095238095238093,
+            "pk_alternative": 0.38095238095238093,
+            "same_cuts": true
+          }
+        }
+      }
+    },
+    {
+      "id": "ferrocarril_latam",
+      "tokens": 8245,
+      "tokens_alternative": 8773,
+      "by_lmax": {
+        "1000": {
+          "dp_calibrated": {
+            "num_calls": 9,
+            "num_calls_alternative": 9,
+            "pk": 0.44782608695652176,
+            "pk_alternative": 0.41304347826086957,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 9,
+            "num_calls_alternative": 9,
+            "pk": 0.41304347826086957,
+            "pk_alternative": 0.41304347826086957,
+            "same_cuts": true
+          },
+          "baseline": {
+            "num_calls": 9,
+            "num_calls_alternative": 9,
+            "pk": 0.5826086956521739,
+            "pk_alternative": 0.3869565217391304,
+            "same_cuts": false
+          }
+        },
+        "2000": {
+          "dp_calibrated": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.39565217391304347,
+            "pk_alternative": 0.39565217391304347,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.43043478260869567,
+            "pk_alternative": 0.4391304347826087,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.4608695652173913,
+            "pk_alternative": 0.39565217391304347,
+            "same_cuts": false
+          }
+        },
+        "3000": {
+          "dp_calibrated": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.5782608695652174,
+            "pk_alternative": 0.5782608695652174,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.5608695652173913,
+            "pk_alternative": 0.5608695652173913,
+            "same_cuts": true
+          },
+          "baseline": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.45652173913043476,
+            "pk_alternative": 0.5347826086956522,
+            "same_cuts": false
+          }
+        }
+      }
+    },
+    {
+      "id": "sueno_humano",
+      "tokens": 8360,
+      "tokens_alternative": 8573,
+      "by_lmax": {
+        "1000": {
+          "dp_calibrated": {
+            "num_calls": 9,
+            "num_calls_alternative": 9,
+            "pk": 0.6271186440677966,
+            "pk_alternative": 0.6186440677966102,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 9,
+            "num_calls_alternative": 9,
+            "pk": 0.7203389830508474,
+            "pk_alternative": 0.7203389830508474,
+            "same_cuts": true
+          },
+          "baseline": {
+            "num_calls": 9,
+            "num_calls_alternative": 9,
+            "pk": 0.4194915254237288,
+            "pk_alternative": 0.5932203389830508,
+            "same_cuts": false
+          }
+        },
+        "2000": {
+          "dp_calibrated": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.5508474576271186,
+            "pk_alternative": 0.5508474576271186,
+            "same_cuts": true
+          },
+          "dp_no_coherence": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.4152542372881356,
+            "pk_alternative": 0.4152542372881356,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.4322033898305085,
+            "pk_alternative": 0.5084745762711864,
+            "same_cuts": false
+          }
+        },
+        "3000": {
+          "dp_calibrated": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.5254237288135594,
+            "pk_alternative": 0.5254237288135594,
+            "same_cuts": true
+          },
+          "dp_no_coherence": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.5084745762711864,
+            "pk_alternative": 0.5169491525423728,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.5084745762711864,
+            "pk_alternative": 0.5169491525423728,
+            "same_cuts": false
+          }
+        }
+      }
+    },
+    {
+      "id": "ruta_seda",
+      "tokens": 8585,
+      "tokens_alternative": 8900,
+      "by_lmax": {
+        "1000": {
+          "dp_calibrated": {
+            "num_calls": 9,
+            "num_calls_alternative": 10,
+            "pk": 0.28695652173913044,
+            "pk_alternative": 0.36086956521739133,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 9,
+            "num_calls_alternative": 10,
+            "pk": 0.34782608695652173,
+            "pk_alternative": 0.5,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 9,
+            "num_calls_alternative": 10,
+            "pk": 0.4956521739130435,
+            "pk_alternative": 0.33043478260869563,
+            "same_cuts": false
+          }
+        },
+        "2000": {
+          "dp_calibrated": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.4434782608695652,
+            "pk_alternative": 0.45217391304347826,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.5130434782608696,
+            "pk_alternative": 0.5304347826086957,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.5043478260869565,
+            "pk_alternative": 0.3739130434782609,
+            "same_cuts": false
+          }
+        },
+        "3000": {
+          "dp_calibrated": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.33043478260869563,
+            "pk_alternative": 0.40869565217391307,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.4,
+            "pk_alternative": 0.4,
+            "same_cuts": true
+          },
+          "baseline": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.4782608695652174,
+            "pk_alternative": 0.41739130434782606,
+            "same_cuts": false
+          }
+        }
+      }
+    },
+    {
+      "id": "energia_eolica",
+      "tokens": 7874,
+      "tokens_alternative": 8131,
+      "by_lmax": {
+        "1000": {
+          "dp_calibrated": {
+            "num_calls": 9,
+            "num_calls_alternative": 9,
+            "pk": 0.4636363636363636,
+            "pk_alternative": 0.4636363636363636,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 9,
+            "num_calls_alternative": 9,
+            "pk": 0.39090909090909093,
+            "pk_alternative": 0.4,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 9,
+            "num_calls_alternative": 9,
+            "pk": 0.38181818181818183,
+            "pk_alternative": 0.5545454545454546,
+            "same_cuts": false
+          }
+        },
+        "2000": {
+          "dp_calibrated": {
+            "num_calls": 4,
+            "num_calls_alternative": 5,
+            "pk": 0.45,
+            "pk_alternative": 0.35454545454545455,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 4,
+            "num_calls_alternative": 5,
+            "pk": 0.42272727272727273,
+            "pk_alternative": 0.5272727272727272,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 4,
+            "num_calls_alternative": 5,
+            "pk": 0.40454545454545454,
+            "pk_alternative": 0.5272727272727272,
+            "same_cuts": false
+          }
+        },
+        "3000": {
+          "dp_calibrated": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.43636363636363634,
+            "pk_alternative": 0.43636363636363634,
+            "same_cuts": true
+          },
+          "dp_no_coherence": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.4818181818181818,
+            "pk_alternative": 0.4818181818181818,
+            "same_cuts": true
+          },
+          "baseline": {
+            "num_calls": 3,
+            "num_calls_alternative": 3,
+            "pk": 0.4818181818181818,
+            "pk_alternative": 0.5363636363636364,
+            "same_cuts": false
+          }
+        }
+      }
+    },
+    {
+      "id": "oceanos",
+      "tokens": 11892,
+      "tokens_alternative": 12571,
+      "by_lmax": {
+        "1000": {
+          "dp_calibrated": {
+            "num_calls": 13,
+            "num_calls_alternative": 13,
+            "pk": 0.4624624624624625,
+            "pk_alternative": 0.46846846846846846,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 13,
+            "num_calls_alternative": 13,
+            "pk": 0.4864864864864865,
+            "pk_alternative": 0.4924924924924925,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 13,
+            "num_calls_alternative": 13,
+            "pk": 0.4954954954954955,
+            "pk_alternative": 0.5225225225225225,
+            "same_cuts": false
+          }
+        },
+        "2000": {
+          "dp_calibrated": {
+            "num_calls": 6,
+            "num_calls_alternative": 7,
+            "pk": 0.4444444444444444,
+            "pk_alternative": 0.42042042042042044,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 6,
+            "num_calls_alternative": 7,
+            "pk": 0.4444444444444444,
+            "pk_alternative": 0.4264264264264264,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 6,
+            "num_calls_alternative": 7,
+            "pk": 0.4444444444444444,
+            "pk_alternative": 0.5285285285285285,
+            "same_cuts": false
+          }
+        },
+        "3000": {
+          "dp_calibrated": {
+            "num_calls": 4,
+            "num_calls_alternative": 5,
+            "pk": 0.46846846846846846,
+            "pk_alternative": 0.4264264264264264,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 4,
+            "num_calls_alternative": 5,
+            "pk": 0.46846846846846846,
+            "pk_alternative": 0.5345345345345346,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 4,
+            "num_calls_alternative": 5,
+            "pk": 0.46846846846846846,
+            "pk_alternative": 0.46846846846846846,
+            "same_cuts": false
+          }
+        }
+      }
+    },
+    {
+      "id": "aviacion_comercial",
+      "tokens": 12191,
+      "tokens_alternative": 12671,
+      "by_lmax": {
+        "1000": {
+          "dp_calibrated": {
+            "num_calls": 13,
+            "num_calls_alternative": 13,
+            "pk": 0.38953488372093026,
+            "pk_alternative": 0.4186046511627907,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 13,
+            "num_calls_alternative": 13,
+            "pk": 0.4011627906976744,
+            "pk_alternative": 0.4069767441860465,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 13,
+            "num_calls_alternative": 13,
+            "pk": 0.438953488372093,
+            "pk_alternative": 0.38372093023255816,
+            "same_cuts": false
+          }
+        },
+        "2000": {
+          "dp_calibrated": {
+            "num_calls": 7,
+            "num_calls_alternative": 7,
+            "pk": 0.4186046511627907,
+            "pk_alternative": 0.43023255813953487,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 7,
+            "num_calls_alternative": 7,
+            "pk": 0.5465116279069767,
+            "pk_alternative": 0.5523255813953488,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 7,
+            "num_calls_alternative": 7,
+            "pk": 0.4883720930232558,
+            "pk_alternative": 0.37209302325581395,
+            "same_cuts": false
+          }
+        },
+        "3000": {
+          "dp_calibrated": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.4011627906976744,
+            "pk_alternative": 0.4011627906976744,
+            "same_cuts": true
+          },
+          "dp_no_coherence": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.4127906976744186,
+            "pk_alternative": 0.4186046511627907,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.4331395348837209,
+            "pk_alternative": 0.3081395348837209,
+            "same_cuts": false
+          }
+        }
+      }
+    },
+    {
+      "id": "nutricion_humana",
+      "tokens": 12563,
+      "tokens_alternative": 13082,
+      "by_lmax": {
+        "1000": {
+          "dp_calibrated": {
+            "num_calls": 13,
+            "num_calls_alternative": 14,
+            "pk": 0.44565217391304346,
+            "pk_alternative": 0.47282608695652173,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 13,
+            "num_calls_alternative": 14,
+            "pk": 0.42391304347826086,
+            "pk_alternative": 0.532608695652174,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 13,
+            "num_calls_alternative": 14,
+            "pk": 0.5054347826086957,
+            "pk_alternative": 0.38315217391304346,
+            "same_cuts": false
+          }
+        },
+        "2000": {
+          "dp_calibrated": {
+            "num_calls": 7,
+            "num_calls_alternative": 7,
+            "pk": 0.4782608695652174,
+            "pk_alternative": 0.483695652173913,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 7,
+            "num_calls_alternative": 7,
+            "pk": 0.5489130434782609,
+            "pk_alternative": 0.5489130434782609,
+            "same_cuts": true
+          },
+          "baseline": {
+            "num_calls": 7,
+            "num_calls_alternative": 7,
+            "pk": 0.44565217391304346,
+            "pk_alternative": 0.391304347826087,
+            "same_cuts": false
+          }
+        },
+        "3000": {
+          "dp_calibrated": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.391304347826087,
+            "pk_alternative": 0.391304347826087,
+            "same_cuts": true
+          },
+          "dp_no_coherence": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.6304347826086957,
+            "pk_alternative": 0.6304347826086957,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.45108695652173914,
+            "pk_alternative": 0.42934782608695654,
+            "same_cuts": false
+          }
+        }
+      }
+    },
+    {
+      "id": "migraciones_animales",
+      "tokens": 12191,
+      "tokens_alternative": 12895,
+      "by_lmax": {
+        "1000": {
+          "dp_calibrated": {
+            "num_calls": 13,
+            "num_calls_alternative": 14,
+            "pk": 0.5321637426900585,
+            "pk_alternative": 0.43567251461988304,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 13,
+            "num_calls_alternative": 14,
+            "pk": 0.5730994152046783,
+            "pk_alternative": 0.5029239766081871,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 13,
+            "num_calls_alternative": 14,
+            "pk": 0.4502923976608187,
+            "pk_alternative": 0.5818713450292398,
+            "same_cuts": false
+          }
+        },
+        "2000": {
+          "dp_calibrated": {
+            "num_calls": 7,
+            "num_calls_alternative": 7,
+            "pk": 0.5087719298245614,
+            "pk_alternative": 0.52046783625731,
+            "same_cuts": false
+          },
+          "dp_no_coherence": {
+            "num_calls": 7,
+            "num_calls_alternative": 7,
+            "pk": 0.5672514619883041,
+            "pk_alternative": 0.5730994152046783,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 7,
+            "num_calls_alternative": 7,
+            "pk": 0.4298245614035088,
+            "pk_alternative": 0.5789473684210527,
+            "same_cuts": false
+          }
+        },
+        "3000": {
+          "dp_calibrated": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.39766081871345027,
+            "pk_alternative": 0.39766081871345027,
+            "same_cuts": true
+          },
+          "dp_no_coherence": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.4093567251461988,
+            "pk_alternative": 0.42105263157894735,
+            "same_cuts": false
+          },
+          "baseline": {
+            "num_calls": 5,
+            "num_calls_alternative": 5,
+            "pk": 0.4444444444444444,
+            "pk_alternative": 0.5555555555555556,
+            "same_cuts": false
+          }
+        }
+      }
+    }
+  ]
+}

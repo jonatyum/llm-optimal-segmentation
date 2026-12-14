@@ -8,7 +8,13 @@ from src.segmentation.metrics import (
     compare,
     recompute_full_cost,
     compare_full_cost,
+    coherence_summary,
+    cost_from_spans,
+    format_optional,
+    spans_from_result,
 )
+from src.segmentation.cost import CalibratedCost, QuadraticCost
+from src.segmentation.preprocess import PreparedText, prepare
 from src.segmentation.embeddings import segment_coherence, get_embeddings, clear_embedding_cache
 from src.segmentation.tokenizer import count_tokens, count_tokens_batch
 from src.segmentation.splitter import split_sentences
@@ -18,7 +24,8 @@ from src.segmentation.models import Segment, SegmentationResult
 from src.segmentation.calibration import (
     suggest_lambda,
     estimate_optimal_k,
-    calibrate_fixed_cost,
+    feasible_segment_counts,
+    load_latency_calibration,
     validate_calibration,
 )
 from src.segmentation.segmentation_metrics import (
@@ -39,6 +46,14 @@ __all__ = [
     "compare",
     "recompute_full_cost",
     "compare_full_cost",
+    "coherence_summary",
+    "cost_from_spans",
+    "format_optional",
+    "spans_from_result",
+    "CalibratedCost",
+    "QuadraticCost",
+    "PreparedText",
+    "prepare",
     "segment_coherence",
     "get_embeddings",
     "clear_embedding_cache",
@@ -53,7 +68,8 @@ __all__ = [
     "SegmentationResult",
     "suggest_lambda",
     "estimate_optimal_k",
-    "calibrate_fixed_cost",
+    "feasible_segment_counts",
+    "load_latency_calibration",
     "validate_calibration",
     "boundaries_from_result",
     "pk",

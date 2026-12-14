@@ -38,11 +38,16 @@ def test_optimal_k_has_minimum_cost():
     assert result.total_cost == best_cost
 
 
-def test_costs_decrease_then_increase():
-    result = segment_dp_2d(TEXT_LONG, lmin=10, lmax=100)
+def test_quadratic_model_costs_decrease_then_increase():
+    result = segment_dp_2d(TEXT_LONG, lmin=10, lmax=100, fixed_cost=2000.0)
     costs = list(result.cost_by_k.values())
     min_idx = costs.index(min(costs))
     assert min_idx > 0
+
+
+def test_calibrated_model_prefers_the_fewest_feasible_segments():
+    result = segment_dp_2d(TEXT_LONG, lmin=10, lmax=100)
+    assert result.num_segments == min(result.cost_by_k)
 
 
 def test_num_segments_matches_best_k():
@@ -81,3 +86,9 @@ def test_impossible_constraints_raises_error():
 def test_max_k_limits_search():
     result = segment_dp_2d(TEXT_LONG, lmin=10, lmax=100, max_k=3)
     assert max(result.cost_by_k.keys()) <= 3
+
+def test_breakdown_by_k_adds_up_to_cost_by_k():
+    result = segment_dp_2d(TEXT_LONG, lmin=10, lmax=100)
+    assert set(result.breakdown_by_k) == set(result.cost_by_k)
+    for k, breakdown in result.breakdown_by_k.items():
+        assert sum(breakdown.values()) == pytest.approx(result.cost_by_k[k])

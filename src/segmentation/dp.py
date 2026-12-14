@@ -1,175 +1,14 @@
-# dp.py — algoritmo DP con función de costo compuesta
-from src.segmentation.models import Segment, SegmentationResult
-from src.segmentation.tokenizer import count_tokens_batch
-from src.segmentation.splitter import split_sentences
-from src.segmentation.embeddings import get_embeddings, cosine_similarity
 import bisect
-import math
-import numpy as np
+from dataclasses import dataclass, field
+from typing import Callable
+
+from src.segmentation import config
+from src.segmentation.cost import CostModel, QuadraticCost, default_cost_model, partition_breakdown
+from src.segmentation.models import Segment, SegmentationResult
+from src.segmentation.preprocess import PreparedText, prepare
 
 INF = float("inf")
-DEFAULT_LAMBDA = 0.5        # peso de coherencia semántica
-DEFAULT_FIXED_COST = 1000.0  # overhead fijo por llamada al LLM
-
-
-def _merge_to_limit(
-    sentences: list[str],
-    token_lens: list[int],
-    max_n: int,
-) -> tuple[list[str], list[int]]:
-    """Fusiona oraciones consecutivas en grupos para reducir n ≤ max_n.
-
-    Usa grupos de tamaño ceil(n/max_n) — O(n), preserva orden.
-    Solo actúa si len(sentences) > max_n.
-    """
-    n = len(sentences)
-    if n <= max_n:
-        return sentences, token_lens
-    group_size = math.ceil(n / max_n)
-    merged_sentences = []
-    merged_tokens = []
-    for i in range(0, n, group_size):
-        chunk_sents = sentences[i:i + group_size]
-        chunk_tokens = token_lens[i:i + group_size]
-        merged_sentences.append(" ".join(chunk_sents))
-        merged_tokens.append(sum(chunk_tokens))
-    return merged_sentences, merged_tokens
-
-
-def _build_similarity_arrays(embeddings: np.ndarray) -> tuple[list[float], list[float]]:
-    """Retorna (sims, prefix_sims) donde sims[k] = cos(emb[k], emb[k+1]).
-
-    prefix_sims[k] = sum(sims[0..k-1]) — permite calcular media de coherencia
-    en O(1) usando _avg_coherence.
-    """
-    n = len(embeddings)
-    sims: list[float] = []
-    prefix_sims: list[float] = [0.0] * n
-    for k in range(n - 1):
-        s = cosine_similarity(embeddings[k], embeddings[k + 1])
-        sims.append(s)
-        prefix_sims[k + 1] = prefix_sims[k] + s
-    return sims, prefix_sims
-
-
-def _avg_coherence(prefix_sims: list[float], start: int, end: int) -> float:
-    """Coherencia promedio del rango [start, end) en O(1).
-
-    Cuenta pares (start, start+1), ..., (end-2, end-1) → n_pairs = end-start-1.
-    prefix_sims[k] acumula similitudes 0..k-1, por lo que la suma del rango es
-    prefix_sims[end-1] - prefix_sims[start].
-    """
-    n_pairs = end - start - 1
-    if n_pairs <= 0:
-        return 1.0
-    return (prefix_sims[end - 1] - prefix_sims[start]) / n_pairs
-
-
-def _compute_cost(
-    token_count: int,
-    prefix_sims: list[float],
-    start: int,
-    end: int,
-    coherence_lambda: float,
-    fixed_cost: float = DEFAULT_FIXED_COST,
-) -> float:
-    # Componente 1: costo cuadrático de autoatención
-    t2 = float(token_count ** 2)
-
-    # Componente 2: λ escala el t² — hace que el peso de coherencia sea proporcional al costo
-    avg_coh = _avg_coherence(prefix_sims, start, end)
-    coherence_factor = 1.0 + coherence_lambda * (1.0 - avg_coh)
-
-    return t2 * coherence_factor + fixed_cost
-
-
-# prefix sum — permite calcular tokens(i,j) en O(1)
-def _build_cumulative_tokens(token_lens: list[int]) -> list[int]:
-    cumulative = [0]
-    for t in token_lens:
-        cumulative.append(cumulative[-1] + t)
-    return cumulative
-
-
-def segment_dp(
-    text: str,
-    lmin: int = 50,
-    lmax: int = 200,
-    model: str = "gpt-4o",
-    coherence_lambda: float = DEFAULT_LAMBDA,
-    fixed_cost: float = DEFAULT_FIXED_COST,
-    max_sentences: int | None = None,
-) -> SegmentationResult:
-    sentences = split_sentences(text)
-    if not sentences:
-        raise ValueError("No sentences found in input text.")
-
-    token_lens = count_tokens_batch(sentences, model=model)
-    if max_sentences is not None:
-        sentences, token_lens = _merge_to_limit(sentences, token_lens, max_sentences)
-    n = len(sentences)
-    cumtok = _build_cumulative_tokens(token_lens)
-    embeddings = get_embeddings(sentences)
-    _, prefix_sims = _build_similarity_arrays(embeddings)
-
-    dp = [INF] * (n + 1)    # dp[j] = costo mínimo primeras j oraciones
-    back = [-1] * (n + 1)  # punteros para reconstrucción por backtracking
-    dp[0] = 0.0
-
-    for j in range(1, n + 1):  # O(n·w)
-        target_min = cumtok[j] - lmax  # span ≤ lmax → cumtok[i] ≥ target_min
-        i_start = bisect.bisect_left(cumtok, target_min, 0, j)
-        for i in range(i_start, j):
-            span = cumtok[j] - cumtok[i]
-            if span < lmin:
-                break  # al avanzar i hacia j el span solo decrece
-            cost = dp[i] + _compute_cost(
-                token_count=span,
-                prefix_sims=prefix_sims,
-                start=i,
-                end=j,
-                coherence_lambda=coherence_lambda,
-                fixed_cost=fixed_cost,
-            )
-            if cost < dp[j]:
-                dp[j] = cost
-                back[j] = i
-
-    if dp[n] == INF:
-        raise ValueError(
-            f"No valid segmentation found with lmin={lmin}, lmax={lmax}. "
-            f"Try relaxing the token constraints."
-        )
-
-    cuts = []
-    cur = n
-    while cur > 0:
-        cuts.append(cur)
-        cur = back[cur]
-    cuts.reverse()
-
-    segments = []
-    prev = 0
-    for idx, cut in enumerate(cuts):
-        sents = sentences[prev:cut]
-        segments.append(Segment(
-            index=idx,
-            sentences=sents,
-            text=" ".join(sents),
-            token_count=cumtok[cut] - cumtok[prev],
-        ))
-        prev = cut
-
-    return SegmentationResult(
-        segments=segments,
-        total_cost=dp[n],
-        num_segments=len(segments),
-    )
-
-
-# ── DP 2D — dp[i][k] ─────────────────────────────────────────────────────────
-
-from dataclasses import dataclass
+SegmentCost = Callable[[int, int], float]
 
 
 @dataclass
@@ -178,106 +17,230 @@ class DP2DResult:
     total_cost: float
     num_segments: int
     cost_by_k: dict[int, float]
+    breakdown_by_k: dict[int, dict[str, float]] = field(default_factory=dict)
+
+
+def validate_limits(lmin: int, lmax: int) -> None:
+    if lmin < 0:
+        raise ValueError(f"lmin debe ser mayor o igual que cero y vale {lmin}.")
+    if lmax <= 0:
+        raise ValueError(f"lmax debe ser mayor que cero y vale {lmax}.")
+    if lmin > lmax:
+        raise ValueError(f"lmin={lmin} no puede ser mayor que lmax={lmax}.")
+
+
+def resolve_cost_model(
+    cost_model: CostModel | None,
+    coherence_lambda: float | None,
+    fixed_cost: float | None,
+) -> CostModel:
+    if cost_model is not None:
+        return cost_model
+    if coherence_lambda is None and fixed_cost is None:
+        return default_cost_model()
+    return QuadraticCost(
+        coherence_lambda=config.QUADRATIC_COHERENCE_LAMBDA if coherence_lambda is None else coherence_lambda,
+        fixed_cost=config.QUADRATIC_FIXED_COST if fixed_cost is None else fixed_cost,
+    )
+
+
+def require_sentences_fit(prepared: PreparedText, lmax: int) -> None:
+    for index, tokens in enumerate(prepared.token_lens):
+        if tokens > lmax:
+            raise ValueError(
+                f"La oración {index} tiene {tokens} tokens y supera lmax={lmax}; "
+                f"ningún método puede enviarla en una sola llamada."
+            )
+
+
+def _no_segmentation_error(lmin: int, lmax: int) -> ValueError:
+    return ValueError(
+        f"No valid segmentation found with lmin={lmin}, lmax={lmax}. "
+        f"Try relaxing the token constraints."
+    )
+
+
+def _solve(
+    cumtok: list[int],
+    lmin: int,
+    lmax: int,
+    segment_cost: SegmentCost,
+) -> tuple[list[float], list[int]]:
+    n = len(cumtok) - 1
+    best = [INF] * (n + 1)
+    back = [-1] * (n + 1)
+    best[0] = 0.0
+    for j in range(1, n + 1):
+        i_start = bisect.bisect_left(cumtok, cumtok[j] - lmax, 0, j)
+        for i in range(i_start, j):
+            if cumtok[j] - cumtok[i] < lmin:
+                break
+            if best[i] == INF:
+                continue
+            cost = best[i] + segment_cost(i, j)
+            if cost < best[j]:
+                best[j] = cost
+                back[j] = i
+    return best, back
+
+
+def _backtrack(back: list[int], n: int) -> list[int]:
+    cuts = []
+    current = n
+    while current > 0:
+        cuts.append(current)
+        current = back[current]
+    cuts.reverse()
+    return cuts
+
+
+def _solve_2d(
+    cumtok: list[int],
+    lmin: int,
+    lmax: int,
+    max_k: int,
+    segment_cost: SegmentCost,
+) -> tuple[list[list[float]], list[list[int]]]:
+    n = len(cumtok) - 1
+    best = [[INF] * (max_k + 1) for _ in range(n + 1)]
+    back = [[-1] * (max_k + 1) for _ in range(n + 1)]
+    best[0][0] = 0.0
+    for k in range(1, max_k + 1):
+        for j in range(k, n + 1):
+            i_start = bisect.bisect_left(cumtok, cumtok[j] - lmax, k - 1, j)
+            for i in range(i_start, j):
+                if cumtok[j] - cumtok[i] < lmin:
+                    break
+                if best[i][k - 1] == INF:
+                    continue
+                cost = best[i][k - 1] + segment_cost(i, j)
+                if cost < best[j][k]:
+                    best[j][k] = cost
+                    back[j][k] = i
+    return best, back
+
+
+def _backtrack_2d(back: list[list[int]], n: int, k: int) -> list[int]:
+    cuts = []
+    current = n
+    while current > 0:
+        cuts.append(current)
+        current = back[current][k]
+        k -= 1
+    cuts.reverse()
+    return cuts
+
+
+def spans_from_cuts(cuts: list[int]) -> list[tuple[int, int]]:
+    return list(zip([0] + cuts[:-1], cuts))
+
+
+def build_segments(prepared: PreparedText, cuts: list[int]) -> list[Segment]:
+    segments = []
+    for index, (start, end) in enumerate(spans_from_cuts(cuts)):
+        sentences = prepared.sentences[start:end]
+        segments.append(Segment(
+            index=index,
+            sentences=sentences,
+            text=" ".join(sentences),
+            token_count=prepared.span_tokens(start, end),
+            start=start,
+            end=end,
+        ))
+    return segments
+
+
+def default_max_k(prepared: PreparedText, lmin: int) -> int:
+    if lmin <= 0:
+        return prepared.num_sentences
+    return max(1, min(prepared.num_sentences, prepared.total_tokens // lmin))
+
+
+def solve_partition(
+    prepared: PreparedText,
+    lmin: int,
+    lmax: int,
+    cost_model: CostModel,
+) -> tuple[float, list[int]]:
+    validate_limits(lmin, lmax)
+    require_sentences_fit(prepared, lmax)
+    n = prepared.num_sentences
+    best, back = _solve(
+        prepared.cumtok, lmin, lmax,
+        lambda start, end: cost_model.segment_cost(prepared, start, end),
+    )
+    if best[n] == INF:
+        raise _no_segmentation_error(lmin, lmax)
+    return best[n], _backtrack(back, n)
+
+
+def solve_partition_by_k(
+    prepared: PreparedText,
+    lmin: int,
+    lmax: int,
+    cost_model: CostModel,
+    max_k: int | None = None,
+) -> tuple[dict[int, float], dict[int, list[int]]]:
+    validate_limits(lmin, lmax)
+    require_sentences_fit(prepared, lmax)
+    n = prepared.num_sentences
+    if max_k is None:
+        max_k = default_max_k(prepared, lmin)
+    best, back = _solve_2d(
+        prepared.cumtok, lmin, lmax, max_k,
+        lambda start, end: cost_model.segment_cost(prepared, start, end),
+    )
+    cost_by_k = {k: best[n][k] for k in range(1, max_k + 1) if best[n][k] < INF}
+    if not cost_by_k:
+        raise _no_segmentation_error(lmin, lmax)
+    cuts_by_k = {k: _backtrack_2d(back, n, k) for k in cost_by_k}
+    return cost_by_k, cuts_by_k
+
+
+def segment_dp(
+    text: str,
+    lmin: int = config.LMIN,
+    lmax: int = config.LMAX,
+    model: str = config.TOKENIZER_MODEL,
+    coherence_lambda: float | None = None,
+    fixed_cost: float | None = None,
+    max_sentences: int | None = None,
+    cost_model: CostModel | None = None,
+    prepared: PreparedText | None = None,
+) -> SegmentationResult:
+    validate_limits(lmin, lmax)
+    if prepared is None:
+        prepared = prepare(text, model=model, max_sentences=max_sentences)
+    cost_model = resolve_cost_model(cost_model, coherence_lambda, fixed_cost)
+    total_cost, cuts = solve_partition(prepared, lmin, lmax, cost_model)
+    segments = build_segments(prepared, cuts)
+    return SegmentationResult(segments=segments, total_cost=total_cost, num_segments=len(segments),
+                              cost_breakdown=partition_breakdown(prepared, spans_from_cuts(cuts), cost_model))
 
 
 def segment_dp_2d(
     text: str,
-    lmin: int = 50,
-    lmax: int = 200,
-    model: str = "gpt-4o",
-    coherence_lambda: float = DEFAULT_LAMBDA,
-    max_k: int = None,
-    fixed_cost: float = DEFAULT_FIXED_COST,
+    lmin: int = config.LMIN,
+    lmax: int = config.LMAX,
+    model: str = config.TOKENIZER_MODEL,
+    coherence_lambda: float | None = None,
+    max_k: int | None = None,
+    fixed_cost: float | None = None,
     max_sentences: int | None = None,
+    cost_model: CostModel | None = None,
+    prepared: PreparedText | None = None,
 ) -> DP2DResult:
-    sentences = split_sentences(text)
-    if not sentences:
-        raise ValueError("No sentences found in input text.")
-
-    token_lens = count_tokens_batch(sentences, model=model)
-    if max_sentences is not None:
-        sentences, token_lens = _merge_to_limit(sentences, token_lens, max_sentences)
-    n = len(sentences)
-    cumtok = _build_cumulative_tokens(token_lens)
-    embeddings = get_embeddings(sentences)
-    _, prefix_sims = _build_similarity_arrays(embeddings)
-
-    if max_k is None:
-        max_k = n
-
-    # dp[j][k] = costo mínimo de segmentar j oraciones en exactamente k segmentos
-    dp = [[INF] * (max_k + 1) for _ in range(n + 1)]
-    back = [[(-1, -1)] * (max_k + 1) for _ in range(n + 1)]
-    dp[0][0] = 0.0
-
-    for k in range(1, max_k + 1):
-        for j in range(k, n + 1):
-            target_min = cumtok[j] - lmax  # span ≤ lmax → cumtok[i] ≥ target_min
-            i_start = bisect.bisect_left(cumtok, target_min, k - 1, j)
-            for i in range(i_start, j):
-                span = cumtok[j] - cumtok[i]
-                if span < lmin:
-                    break  # span solo decrece al aumentar i
-                if dp[i][k - 1] == INF:
-                    continue
-                cost = dp[i][k - 1] + _compute_cost(
-                    token_count=span,
-                    prefix_sims=prefix_sims,
-                    start=i,
-                    end=j,
-                    coherence_lambda=coherence_lambda,
-                    fixed_cost=fixed_cost,
-                )
-                if cost < dp[j][k]:
-                    dp[j][k] = cost
-                    back[j][k] = (i, k - 1)
-
-    # seleccionar k óptimo: argmin_k { dp[n][k] }
-    cost_by_k = {}
-    for k in range(1, max_k + 1):
-        if dp[n][k] < INF:
-            cost_by_k[k] = dp[n][k]
-
-    if not cost_by_k:
-        raise ValueError(
-            f"No valid segmentation found with lmin={lmin}, lmax={lmax}. "
-            f"Try relaxing the token constraints."
-        )
-
+    validate_limits(lmin, lmax)
+    if prepared is None:
+        prepared = prepare(text, model=model, max_sentences=max_sentences)
+    cost_model = resolve_cost_model(cost_model, coherence_lambda, fixed_cost)
+    cost_by_k, cuts_by_k = solve_partition_by_k(prepared, lmin, lmax, cost_model, max_k)
     best_k = min(cost_by_k, key=cost_by_k.get)
-    best_cost = cost_by_k[best_k]
-
-    # backtracking desde dp[n][best_k]
-    if back[n][best_k] == (-1, -1):
-        raise ValueError(
-            f"Estado de backtracking inválido en k={best_k}. No se encontró segmentación válida."
-        )
-
-    cuts = []
-    cur = n
-    cur_k = best_k
-    while cur > 0:
-        prev_i, prev_k = back[cur][cur_k]
-        cuts.append(cur)
-        cur = prev_i
-        cur_k = prev_k
-    cuts.reverse()
-
-    segments = []
-    prev = 0
-    for idx, cut in enumerate(cuts):
-        sents = sentences[prev:cut]
-        segments.append(Segment(
-            index=idx,
-            sentences=sents,
-            text=" ".join(sents),
-            token_count=cumtok[cut] - cumtok[prev],
-        ))
-        prev = cut
-
     return DP2DResult(
-        segments=segments,
-        total_cost=best_cost,
+        segments=build_segments(prepared, cuts_by_k[best_k]),
+        total_cost=cost_by_k[best_k],
         num_segments=best_k,
         cost_by_k=cost_by_k,
+        breakdown_by_k={k: partition_breakdown(prepared, spans_from_cuts(cuts), cost_model)
+                        for k, cuts in cuts_by_k.items()},
     )

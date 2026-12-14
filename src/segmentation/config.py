@@ -1,0 +1,50 @@
+import os
+
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DATA_DIR = os.path.join(ROOT_DIR, "data")
+OUTPUTS_DIR = os.path.join(ROOT_DIR, "outputs")
+
+CORPUS_CONTROL_PATH = os.path.join(DATA_DIR, "corpus.json")
+CORPUS_LONG_PATH = os.path.join(DATA_DIR, "corpus_long.json")
+CORPUS_REAL_PATH = os.path.join(DATA_DIR, "corpus_real.json")
+LATENCY_CALIBRATION_PATH = os.path.join(OUTPUTS_DIR, "latency_calibration.json")
+TOKEN_COUNTS_PATH = os.path.join(DATA_DIR, "token_counts.json")
+FROZEN_CORPUS_SHA256 = {
+    CORPUS_LONG_PATH: "1ee4626d6f37e932efe9c02dda10071113679c51778196a73aa123023a70119e",
+    CORPUS_REAL_PATH: "018951a461c02b364b8c2f0f46a564295d11b525aba9f749a7951655ee09242c",
+}
+
+TOKENIZER_MODEL = os.environ.get("SEGMENTATION_TOKENIZER_MODEL", "gemma2:2b")
+SPACY_MODEL = os.environ.get("SEGMENTATION_SPACY_MODEL", "es_core_news_sm")
+EMBEDDING_MODEL = os.environ.get("SEGMENTATION_EMBEDDING_MODEL", "paraphrase-multilingual-MiniLM-L12-v2")
+EMBEDDING_MODEL_REVISIONS = {
+    "paraphrase-multilingual-MiniLM-L12-v2": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+}
+EMBEDDING_MODEL_REVISION = os.environ.get("SEGMENTATION_EMBEDDING_MODEL_REVISION",
+                                          EMBEDDING_MODEL_REVISIONS.get(EMBEDDING_MODEL))
+EMBEDDING_CACHE_SIZE = 8
+
+LMIN = 20
+LMAX = 150
+LMAX_LONG = (1000, 2000, 3000)
+SLIDING_WINDOW_OVERLAP = 30
+
+QUADRATIC_COHERENCE_LAMBDA = 0.5
+QUADRATIC_FIXED_COST = 2000.0
+QUADRATIC_SINGLE_SENTENCE_COHERENCE = 1.0
+
+OVERLAP_MU = 0.03
+MAX_OVERLAP_SENTENCES = 3
+
+TEXTTILING_WINDOW_SIZE = 2
+TEXTTILING_SMOOTHING_PASSES = 1
+
+COHERENCE_WEIGHT_MS = 100.0
+COHERENCE_BLOCK_SIZE = 4
+
+LLM_MODEL = "gemma2:2b"
+LLM_NUM_CTX = 4096
+LLM_NUM_PREDICT = 64
+LLM_TEMPERATURE = 0
+LLM_SEED = 42
+LLM_SYSTEM_PROMPT = "Resume el siguiente texto en una sola oración."

@@ -94,10 +94,17 @@ def test_no_empty_segments():
         assert seg.text.strip(), f"Segment {seg.index} has empty text"
 
 
-def test_total_cost_is_sum_of_squared_token_counts():
-    result = segment_texttiling(MULTI_TOPIC_TEXT, lmin=20, lmax=120)
-    expected_cost = sum(s.token_count ** 2 for s in result.segments)
-    assert abs(result.total_cost - expected_cost) < 1e-6
+def test_total_cost_uses_the_shared_cost_function():
+    from src.segmentation.cost import QuadraticCost, default_cost_model, partition_cost
+    from src.segmentation.metrics import spans_from_result
+    from src.segmentation.preprocess import prepare
+    prepared = prepare(MULTI_TOPIC_TEXT)
+    result = segment_texttiling(MULTI_TOPIC_TEXT, lmin=20, lmax=120, prepared=prepared)
+    spans = spans_from_result(result)
+    assert result.total_cost == pytest.approx(partition_cost(prepared, spans, default_cost_model()))
+    quadratic = QuadraticCost()
+    result_t2 = segment_texttiling(MULTI_TOPIC_TEXT, lmin=20, lmax=120, prepared=prepared, cost_model=quadratic)
+    assert result_t2.total_cost == pytest.approx(partition_cost(prepared, spans, quadratic))
 
 
 def test_empty_text_raises_value_error():
@@ -128,3 +135,41 @@ def test_segment_text_matches_joined_sentences():
     for seg in result.segments:
         expected_text = " ".join(seg.sentences)
         assert seg.text == expected_text
+
+
+def _topic_shift_embeddings(sizes):
+    import numpy as np
+
+    vectors = []
+    for topic, size in enumerate(sizes):
+        base = np.zeros(len(sizes))
+        base[topic] = 1.0
+        vectors.extend([base.copy() for _ in range(size)])
+    return np.array(vectors)
+
+
+def test_boundary_falls_on_topic_shift(monkeypatch):
+    from src.segmentation import texttiling
+    from src.segmentation.preprocess import prepare_from_arrays
+
+    sizes = [5, 4, 6]
+    embeddings = _topic_shift_embeddings(sizes)
+    monkeypatch.setattr(texttiling, "get_embeddings", lambda sentences: embeddings)
+    prepared = prepare_from_arrays([10] * sum(sizes), sentences=[f"s{i}." for i in range(sum(sizes))])
+    result = segment_texttiling("", lmin=0, lmax=1000, prepared=prepared)
+    assert [(s.start, s.end) for s in result.segments] == [(0, 5), (5, 9), (9, 15)]
+
+
+def test_depth_scores_are_highest_at_valleys():
+    from src.segmentation.texttiling import _boundary_candidates, _depth_scores
+
+    values = [0.9, 0.8, 0.2, 0.7, 0.9, 0.85, 0.3, 0.9]
+    depth = _depth_scores(values)
+    assert depth[2] == max(depth)
+    assert _boundary_candidates(depth) == [2, 6]
+
+
+def test_uniform_similarity_gives_no_candidates():
+    from src.segmentation.texttiling import _boundary_candidates, _depth_scores
+
+    assert _boundary_candidates(_depth_scores([0.5] * 6)) == []
